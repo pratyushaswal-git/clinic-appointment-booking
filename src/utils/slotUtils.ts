@@ -1,0 +1,40 @@
+import type { Appointment, DayWorkingHours, Settings, WorkingHourBlock } from '@/types';
+import { parseISO } from './dateUtils';
+
+export function generateSlots(blocks: WorkingHourBlock[], durationMins: number): string[] {
+  if (!blocks?.length) return [];
+  const out: string[] = [];
+  for (const blk of blocks) {
+    const [sh, sm] = blk.start.split(':').map(Number);
+    const [eh, em] = blk.end.split(':').map(Number);
+    let cur = sh * 60 + sm;
+    const end = eh * 60 + em;
+    while (cur < end) {
+      out.push(`${String(Math.floor(cur / 60)).padStart(2, '0')}:${String(cur % 60).padStart(2, '0')}`);
+      cur += durationMins;
+    }
+  }
+  return out;
+}
+
+export function slotsForDate(iso: string, settings: Settings): string[] {
+  const wd = parseISO(iso).getDay();
+  const day = settings.working_hours.find((w) => w.day === wd);
+  return generateSlots(day?.blocks ?? [], settings.slot_duration);
+}
+
+export function blocksForDate(iso: string, settings: Settings): WorkingHourBlock[] {
+  const wd = parseISO(iso).getDay();
+  return settings.working_hours.find((w) => w.day === wd)?.blocks ?? [];
+}
+
+export function takenSlotsForDate(iso: string, appts: Appointment[]): Set<string> {
+  return new Set(
+    appts.filter((a) => a.date === iso && a.status !== 'cancelled').map((a) => a.time_slot)
+  );
+}
+
+export function dayWorkingHours(date: string, settings: Settings): DayWorkingHours | undefined {
+  const wd = parseISO(date).getDay();
+  return settings.working_hours.find((w) => w.day === wd);
+}
