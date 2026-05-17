@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
-import { useAppointments, usePatients } from '@/hooks/useData';
+import { Coffee } from 'lucide-react';
+import { useAppointments, useAllPatients } from '@/hooks/useData';
 import { useUI } from '@/store/ui';
 import { Avatar } from '@/components/ui/Avatar';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { STATUS_META } from '@/constants';
 import { fmt12, todayISO } from '@/utils/dateUtils';
 
 export function TodayPanel() {
   const appts = useAppointments();
-  const patients = usePatients();
+  const patients = useAllPatients();
   const openAppt = useUI((s) => s.openAppt);
   const today = todayISO();
 
@@ -68,7 +70,12 @@ export function TodayPanel() {
           );
         })}
         {ordered.length === 0 && (
-          <div className="p-6 text-center text-ink-3 text-sm">No appointments today.</div>
+          <EmptyState
+            icon={<Coffee size={18} />}
+            title="No appointments today"
+            description="Enjoy the breather — or book a new patient in."
+            size="sm"
+          />
         )}
       </div>
 

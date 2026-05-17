@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Plus, Edit3 } from 'lucide-react';
+import { Plus, Edit3, CalendarPlus } from 'lucide-react';
 import { Topbar } from '@/components/shared/Topbar';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { PaymentBadge } from '@/components/shared/PaymentBadge';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { useAppointments, usePatient } from '@/hooks/useData';
 import { useUI } from '@/store/ui';
 import { fmt12, fmtDateShort, fmtPhone, parseISO, todayISO } from '@/utils/dateUtils';
@@ -172,7 +173,21 @@ export function PatientDetailPage() {
                 </div>
               ))}
               {visits.length === 0 && (
-                <div className="p-10 text-center text-ink-3 text-sm">No visits yet.</div>
+                <EmptyState
+                  icon={<CalendarPlus size={20} />}
+                  title="No visits yet"
+                  description={`${patient.name} hasn't been seen at the clinic yet. Book a first appointment to start the visit history.`}
+                  action={
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      icon={<Plus size={14} />}
+                      onClick={() => openBooking()}
+                    >
+                      Book first visit
+                    </Button>
+                  }
+                />
               )}
             </div>
           </div>

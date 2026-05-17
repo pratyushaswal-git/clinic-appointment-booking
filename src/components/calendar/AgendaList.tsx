@@ -1,16 +1,20 @@
 import { useMemo } from 'react';
-import { useAppointments, usePatients } from '@/hooks/useData';
+import { Calendar, Plus } from 'lucide-react';
+import { useAppointments, useAllPatients } from '@/hooks/useData';
 import { useUI } from '@/store/ui';
 import { Avatar } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { PaymentBadge } from '@/components/shared/PaymentBadge';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { fmt12, fmtDateLong, todayISO } from '@/utils/dateUtils';
 import type { Appointment } from '@/types';
 
 export function AgendaList() {
   const appts = useAppointments();
-  const patients = usePatients();
+  const patients = useAllPatients();
   const openAppt = useUI((s) => s.openAppt);
+  const openBooking = useUI((s) => s.openBooking);
   const today = todayISO();
 
   const groups = useMemo(() => {
@@ -70,7 +74,16 @@ export function AgendaList() {
         );
       })}
       {Object.keys(groups).length === 0 && (
-        <div className="p-10 text-center text-ink-3">No upcoming appointments.</div>
+        <EmptyState
+          icon={<Calendar size={20} />}
+          title="No upcoming appointments"
+          description="Your schedule is clear. Book a new appointment to get started."
+          action={
+            <Button variant="primary" size="sm" icon={<Plus size={14} />} onClick={() => openBooking()}>
+              New appointment
+            </Button>
+          }
+        />
       )}
     </div>
   );

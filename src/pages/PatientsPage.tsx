@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, UserSearch, Users } from 'lucide-react';
 import { Topbar } from '@/components/shared/Topbar';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { useAppointments, usePatients } from '@/hooks/useData';
 import { useUI } from '@/store/ui';
 import { fmtDate, fmtPhone } from '@/utils/dateUtils';
@@ -107,10 +108,25 @@ export function PatientsPage() {
               </div>
             </div>
           ))}
-          {filtered.length === 0 && (
-            <div className="p-10 text-center text-ink-3 text-[13px]">
-              No patients match “{q}”.
-            </div>
+          {filtered.length === 0 && patients.length === 0 && (
+            <EmptyState
+              icon={<Users size={20} />}
+              title="No patients yet"
+              description="Patients are added automatically when you book their first appointment."
+              action={
+                <Button variant="primary" size="sm" icon={<Plus size={14} />} onClick={() => openBooking()}>
+                  New appointment
+                </Button>
+              }
+            />
+          )}
+          {filtered.length === 0 && patients.length > 0 && (
+            <EmptyState
+              icon={<UserSearch size={20} />}
+              title="No matches"
+              description={`No patient found for “${q}”. Try a different name or phone number.`}
+              size="sm"
+            />
           )}
         </div>
       </div>

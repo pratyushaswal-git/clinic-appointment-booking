@@ -1,5 +1,6 @@
 import type { Patient } from '@/types';
 import { db, uid } from './index';
+import { todayISO } from '@/utils/dateUtils';
 
 export async function listPatients(): Promise<Patient[]> {
   return (await db.patients.toArray()).filter((p) => !p.is_deleted).sort((a, b) => a.name.localeCompare(b.name));
@@ -38,6 +39,28 @@ export async function updatePatient(id: string, patch: Partial<Patient>): Promis
   await db.patients.update(id, { ...patch, updated_at: Date.now() });
 }
 
-export async function deletePatient(id: string): Promise<void> {
-  await db.patients.update(id, { is_deleted: true, updated_at: Date.now() });
+export async function deletePatient(id: string): Promise<{ cancelledCount: number }> {
+  const now = Date.now();
+  const today = todayISO();
+  const future = await db.appointments
+    .where('patient_id')
+    .equals(id)
+    .filter(
+      (a) =>
+        !a.is_deleted &&
+        a.date >= today &&
+        ['scheduled', 'arrived', 'in_consultation'].includes(a.status)
+    )
+    .toArray();
+  await db.transaction('rw', db.patients, db.appointments, async () => {
+    await db.patients.update(id, { is_deleted: true, updated_at: now });
+    for (const a of future) {
+      await db.appointments.update(a.id, {
+        status: 'cancelled',
+        cancellation_reason: 'Patient removed',
+        updated_at: now,
+      });
+    }
+  });
+  return { cancelledCount: future.length };
 }

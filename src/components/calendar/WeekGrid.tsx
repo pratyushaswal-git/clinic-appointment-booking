@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { clsx } from 'clsx';
 import { addDays, startOfWeek } from 'date-fns';
-import { useAppointments, usePatients, useSettings } from '@/hooks/useData';
+import { useAppointments, useAllPatients, useSettings } from '@/hooks/useData';
 import { useUI } from '@/store/ui';
 import { fmt12, fmtISO, getWeekDates, parseISO, todayISO } from '@/utils/dateUtils';
 import { DAY_SHORT, MONTH_SHORT, STATUS_META } from '@/constants';
@@ -13,7 +13,7 @@ import type { Appointment, Patient } from '@/types';
 export function WeekGrid() {
   const settings = useSettings();
   const appts = useAppointments();
-  const patients = usePatients();
+  const patients = useAllPatients();
   const openBooking = useUI((s) => s.openBooking);
   const openAppt = useUI((s) => s.openAppt);
   const today = todayISO();
@@ -233,6 +233,9 @@ function WeekCell({ inRange, past, appt, patient, isToday, slot, onClick }: Cell
       ? 'rgba(239,68,68,0.20)'
       : 'rgba(13,148,136,0.18)';
 
+  const shortName = formatShortName(patient?.name);
+  const isPatientDeleted = !!patient?.is_deleted;
+
   return (
     <div style={baseStyle} onClick={onClick}>
       <div
@@ -240,10 +243,18 @@ function WeekCell({ inRange, past, appt, patient, isToday, slot, onClick }: Cell
         style={{ background: bgByStatus, borderLeft: `3px solid ${m.color}` }}
       >
         <div className="text-[11.5px] font-bold text-ink truncate leading-tight">
-          {patient?.name.split(' ')[0]} {patient?.name.split(' ')[1]?.[0]}.
+          {shortName}
+          {isPatientDeleted && <span className="text-ink-3 font-normal ml-1">(deleted)</span>}
         </div>
         <div className="text-[10px] text-ink-2 truncate leading-tight">{appt.reason}</div>
       </div>
     </div>
   );
+}
+
+function formatShortName(name: string | undefined): string {
+  if (!name) return '—';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[1][0]}.`;
 }

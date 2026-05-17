@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Wallet, Calendar } from 'lucide-react';
+import { X, Wallet, Calendar, Ban, RotateCcw } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Toggle } from '@/components/ui/Toggle';
@@ -9,6 +9,7 @@ import { useUI } from '@/store/ui';
 import { fmt12, fmtDate, fmtPhone } from '@/utils/dateUtils';
 import { STATUS_META } from '@/constants';
 import { cancelAppointment, updateAppointment } from '@/db/appointments';
+import { toast } from '@/store/toast';
 import type { AppointmentStatus } from '@/types';
 
 interface Props {
@@ -33,9 +34,15 @@ export function AppointmentDetail({ apptId }: Props) {
   if (!appt || !patient) return null;
 
   const currentIdx = FLOW.indexOf(appt.status);
+  const isClosed = appt.status === 'cancelled' || appt.status === 'no_show';
 
   function update(patch: Parameters<typeof updateAppointment>[1]) {
     void updateAppointment(apptId, patch);
+  }
+
+  function restore() {
+    void updateAppointment(apptId, { status: 'scheduled', cancellation_reason: '' });
+    toast({ variant: 'success', title: 'Appointment restored', description: `${patient!.name} · ${fmtDate(appt!.date)} · ${fmt12(appt!.time_slot)}` });
   }
 
   return (
@@ -71,29 +78,62 @@ export function AppointmentDetail({ apptId }: Props) {
 
           <div className="mb-4">
             <div className="text-xs font-semibold text-ink-2 mb-2">STATUS</div>
-            <div className="flex gap-1">
-              {FLOW.map((s, i) => {
-                const meta = STATUS_META[s];
-                const isCurrent = i === currentIdx;
-                const isPast = i < currentIdx;
-                return (
-                  <button
-                    key={s}
-                    onClick={() => update({ status: s })}
-                    className="flex-1 py-2 px-1 rounded-lg text-[11.5px] font-semibold transition-all"
-                    style={{
-                      background: isCurrent ? meta.bg : isPast ? 'var(--c-bg)' : 'var(--c-surface)',
-                      color: isCurrent ? meta.color : isPast ? 'var(--c-text-2)' : 'var(--c-text-3)',
-                      borderTop: `2px solid ${
-                        isCurrent ? meta.color : isPast ? 'var(--c-border-strong)' : 'var(--c-border)'
-                      }`,
-                    }}
-                  >
-                    {meta.label}
-                  </button>
-                );
-              })}
-            </div>
+            {isClosed ? (
+              <div
+                className="px-3.5 py-3 rounded-[10px] flex items-start gap-3"
+                style={{
+                  background: STATUS_META[appt.status].bg,
+                  border: `1px solid ${STATUS_META[appt.status].color}33`,
+                }}
+              >
+                <Ban size={16} className="mt-0.5 shrink-0" style={{ color: STATUS_META[appt.status].color }} />
+                <div className="flex-1 min-w-0">
+                  <div className="text-[13px] font-bold" style={{ color: STATUS_META[appt.status].color }}>
+                    {appt.status === 'cancelled' ? 'Appointment cancelled' : 'Marked as no-show'}
+                  </div>
+                  {appt.status === 'cancelled' && (
+                    <div className="text-[12px] text-ink-2 mt-1 leading-relaxed">
+                      {appt.cancellation_reason ? (
+                        <>
+                          <span className="text-ink-3">Reason: </span>
+                          <span className="text-ink">{appt.cancellation_reason}</span>
+                        </>
+                      ) : (
+                        <span className="text-ink-3 italic">No reason recorded</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <Button variant="secondary" size="sm" icon={<RotateCcw size={13} />} onClick={restore}>
+                  Restore
+                </Button>
+              </div>
+            ) : (
+              <div className="flex gap-1">
+                {FLOW.map((s, i) => {
+                  const meta = STATUS_META[s];
+                  const isCurrent = i === currentIdx;
+                  const isPast = i < currentIdx;
+                  return (
+                    <button
+                      key={s}
+                      onClick={() => update({ status: s })}
+                      className="flex-1 py-2 px-1 rounded-lg text-[11.5px] font-semibold transition-all"
+                      style={{
+                        background: isCurrent ? meta.bg : isPast ? 'var(--c-bg)' : 'var(--c-surface)',
+                        color: isCurrent ? meta.color : isPast ? 'var(--c-text-2)' : 'var(--c-text-3)',
+                        borderTop: `2px solid ${
+                          isCurrent ? meta.color : isPast ? 'var(--c-border-strong)' : 'var(--c-border)'
+                        }`,
+                      }}
+                    >
+                      {meta.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {!isClosed && (
             <div className="flex gap-1.5 mt-2">
               <Button
                 variant="danger"
@@ -104,7 +144,14 @@ export function AppointmentDetail({ apptId }: Props) {
                     message: `${patient.name} will be marked as a no-show for this appointment.`,
                     confirmLabel: 'Mark no-show',
                     danger: true,
-                    onConfirm: () => update({ status: 'no_show' }),
+                    onConfirm: () => {
+                      update({ status: 'no_show' });
+                      toast({
+                        variant: 'info',
+                        title: 'Marked as no-show',
+                        description: `${patient.name} · ${fmtDate(appt.date)} · ${fmt12(appt.time_slot)}`,
+                      });
+                    },
                   })
                 }
               >
@@ -126,6 +173,11 @@ export function AppointmentDetail({ apptId }: Props) {
                     onConfirm: async (reason) => {
                       await cancelAppointment(apptId, reason ?? '');
                       close();
+                      toast({
+                        variant: 'info',
+                        title: 'Appointment cancelled',
+                        description: `${patient.name} · ${fmtDate(appt.date)} · ${fmt12(appt.time_slot)}`,
+                      });
                     },
                   })
                 }
@@ -133,6 +185,7 @@ export function AppointmentDetail({ apptId }: Props) {
                 Cancel
               </Button>
             </div>
+            )}
           </div>
 
           <div className="mb-4">
@@ -186,17 +239,19 @@ export function AppointmentDetail({ apptId }: Props) {
           >
             View patient profile
           </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<Calendar size={14} />}
-            onClick={() => {
-              close();
-              openBooking({ rescheduleApptId: appt!.id });
-            }}
-          >
-            Reschedule
-          </Button>
+          {!isClosed && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Calendar size={14} />}
+              onClick={() => {
+                close();
+                openBooking({ rescheduleApptId: appt!.id });
+              }}
+            >
+              Reschedule
+            </Button>
+          )}
         </div>
       </div>
     </>

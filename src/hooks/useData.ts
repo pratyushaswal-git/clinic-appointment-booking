@@ -9,6 +9,10 @@ export function usePatients(): Patient[] {
   ) as Patient[];
 }
 
+export function useAllPatients(): Patient[] {
+  return (useLiveQuery(async () => db.patients.toArray(), [], [])) as Patient[];
+}
+
 export function useAppointments(): Appointment[] {
   return (
     useLiveQuery(async () => (await db.appointments.toArray()).filter((a) => !a.is_deleted), [], [])

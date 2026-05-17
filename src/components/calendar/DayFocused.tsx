@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Plus, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useAppointments, usePatients, useSettings } from '@/hooks/useData';
+import { Plus, ChevronLeft, ChevronRight, CalendarOff } from 'lucide-react';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { useAppointments, useAllPatients, useSettings } from '@/hooks/useData';
 import { useUI } from '@/store/ui';
 import { addDays } from 'date-fns';
 import {
@@ -17,7 +18,7 @@ import type { Appointment, Patient, WorkingHourBlock } from '@/types';
 export function DayFocused() {
   const settings = useSettings();
   const appts = useAppointments();
-  const patients = usePatients();
+  const patients = useAllPatients();
   const today = todayISO();
   const [date, setDate] = useState(today);
   const openBooking = useUI((s) => s.openBooking);
@@ -40,11 +41,11 @@ export function DayFocused() {
   return (
     <div className="flex flex-col h-full min-h-0">
       <div className="flex items-center justify-between px-4 py-3.5 border-b border-border flex-wrap gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" icon={<ChevronLeft size={16} />} onClick={() => nudge(-1)} />
-          <div>
-            <div className="text-[15px] font-bold text-ink">{fmtDateLong(date)}</div>
-            <div className="text-xs text-ink-3">
+          <div className="text-center" style={{ width: 240 }}>
+            <div className="text-[15px] font-bold text-ink truncate">{fmtDateLong(date)}</div>
+            <div className="text-xs text-ink-3 truncate">
               {dayAppts.length} appointments ·{' '}
               {blocks.length ? `${blocks.length} session${blocks.length > 1 ? 's' : ''}` : 'Closed'}
             </div>
@@ -60,21 +61,26 @@ export function DayFocused() {
               <button
                 key={iso}
                 onClick={() => setDate(iso)}
-                className="w-[38px] py-1.5 rounded-lg flex flex-col items-center gap-px"
+                className="w-[42px] rounded-lg flex flex-col items-center justify-center gap-[3px] py-1.5"
                 style={{
                   border: `1px solid ${active ? 'var(--c-primary)' : 'var(--c-border)'}`,
                   background: active ? 'var(--c-primary)' : 'var(--c-surface)',
                   color: active ? '#fff' : 'var(--c-text-2)',
                   cursor: 'pointer',
+                  height: 58,
                 }}
               >
-                <span className="text-[9.5px] font-semibold opacity-80">{DAY_SHORT[dd.getDay()]}</span>
-                <span className="font-mono text-[13px] font-semibold">
+                <span className="text-[9.5px] font-semibold opacity-80 leading-none">{DAY_SHORT[dd.getDay()]}</span>
+                <span className="font-mono text-[13px] font-semibold leading-none">
                   {String(dd.getDate()).padStart(2, '0')}
                 </span>
-                {tdy && !active && (
-                  <span className="text-[8.5px] text-primary font-bold leading-none">today</span>
-                )}
+                <span className="text-[8.5px] font-bold leading-none">
+                  {tdy && !active ? (
+                    <span className="text-primary">today</span>
+                  ) : (
+                    <span>&nbsp;</span>
+                  )}
+                </span>
               </button>
             );
           })}
@@ -83,7 +89,11 @@ export function DayFocused() {
 
       <div className="flex-1 overflow-y-auto px-4 pt-3.5 pb-5">
         {!blocks.length && (
-          <div className="p-10 text-center text-ink-3">Closed today.</div>
+          <EmptyState
+            icon={<CalendarOff size={20} />}
+            title="Clinic is closed"
+            description="No working hours are configured for this day. Open it from Settings → Working hours."
+          />
         )}
         {blocks.length > 0 && (
           <>

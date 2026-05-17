@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { X, Phone, Check, Calendar as CalIcon } from 'lucide-react';
+import { X, Search, Check, Calendar as CalIcon, UserPlus, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Field } from '@/components/ui/Field';
@@ -13,6 +13,7 @@ import { blocksForDate, isPastSlot, slotsForDate, takenSlotsForDate } from '@/ut
 import { useAppointments } from '@/hooks/useData';
 import { createPatient } from '@/db/patients';
 import { createAppointment, updateAppointment } from '@/db/appointments';
+import { toast } from '@/store/toast';
 import type { Gender, Patient } from '@/types';
 
 export function BookingDrawer() {
@@ -29,14 +30,16 @@ export function BookingDrawer() {
   const lockedPatient = usePatient(editingAppt?.patient_id ?? null);
   const isReschedule = !!rescheduleApptId;
 
-  const [phone, setPhone] = useState('');
+  const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [match, setMatch] = useState<Patient | null>(null);
-  const [searching, setSearching] = useState(false);
-  const [newPatient, setNewPatient] = useState<{ name: string; age: string; gender: Gender }>({
-    name: '',
-    age: '',
-    gender: 'female',
-  });
+  const [addingNew, setAddingNew] = useState(false);
+  const [newPatient, setNewPatient] = useState<{
+    phone: string;
+    name: string;
+    age: string;
+    gender: Gender;
+  }>({ phone: '', name: '', age: '', gender: 'female' });
   const [date, setDate] = useState(prefill?.date ?? today);
   const [slot, setSlot] = useState(prefill?.slot ?? '');
   const [reason, setReason] = useState('');
@@ -54,29 +57,57 @@ export function BookingDrawer() {
   }, [isReschedule, editingAppt, initFromAppt, today]);
 
   useEffect(() => {
-    if (isReschedule) return;
-    if (!phone || phone.length < 3) {
-      setMatch(null);
-      setSearching(false);
-      return;
-    }
-    setSearching(true);
-    const t = setTimeout(() => {
-      const found = patients.find((p) => p.phone.startsWith(phone));
-      setMatch(found ?? null);
-      setSearching(false);
-    }, 300);
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 300);
     return () => clearTimeout(t);
-  }, [phone, patients, isReschedule]);
+  }, [query]);
+
+  const searching = query.trim() !== debouncedQuery;
+  const isPhoneQuery = /^\d+$/.test(debouncedQuery);
+
+  const searchResults = useMemo<Patient[]>(() => {
+    if (isReschedule || !debouncedQuery) return [];
+    const q = debouncedQuery.toLowerCase();
+    const digits = debouncedQuery.replace(/\D/g, '');
+    return patients
+      .filter((p) => {
+        if (digits && p.phone.includes(digits)) return true;
+        return p.name.toLowerCase().includes(q);
+      })
+      .slice(0, 5);
+  }, [debouncedQuery, patients, isReschedule]);
+
+  function pickMatch(p: Patient) {
+    setMatch(p);
+    setAddingNew(false);
+    setQuery(p.name);
+  }
+
+  function clearMatch() {
+    setMatch(null);
+    setQuery('');
+  }
+
+  function startAddNew() {
+    setMatch(null);
+    setAddingNew(true);
+    setNewPatient({
+      phone: isPhoneQuery ? debouncedQuery.slice(0, 10) : '',
+      name: !isPhoneQuery ? debouncedQuery : '',
+      age: '',
+      gender: 'female',
+    });
+  }
 
   const blocks = blocksForDate(date, settings);
   const allSlots = slotsForDate(date, settings);
   const taken = takenSlotsForDate(date, appts);
 
   const isExisting = !!match;
+  const newPatientValid =
+    addingNew && newPatient.phone.length === 10 && newPatient.name.trim().length > 0;
   const canSubmit = isReschedule
     ? !!slot && !!date && !!editingAppt
-    : !!slot && !!date && (isExisting ? !!phone : phone.length === 10 && newPatient.name.trim().length > 0);
+    : !!slot && !!date && (isExisting || newPatientValid);
 
   async function submit() {
     if (!canSubmit || saving) return;
@@ -88,14 +119,21 @@ export function BookingDrawer() {
           time_slot: slot,
           reason: reason.trim(),
         });
+        toast({
+          variant: 'success',
+          title: 'Appointment rescheduled',
+          description: `${lockedPatient?.name ?? 'Patient'} · ${fmtDate(date)} · ${fmt12(slot)}`,
+        });
       } else {
         let patientId: string;
+        let patientName: string;
         if (isExisting && match) {
           patientId = match.id;
+          patientName = match.name;
         } else {
           const created = await createPatient({
             name: newPatient.name.trim(),
-            phone,
+            phone: newPatient.phone,
             age: newPatient.age ? Number(newPatient.age) : null,
             gender: newPatient.gender,
             blood_group: '',
@@ -103,6 +141,7 @@ export function BookingDrawer() {
             notes: '',
           });
           patientId = created.id;
+          patientName = created.name;
         }
         await createAppointment({
           patient_id: patientId,
@@ -114,8 +153,20 @@ export function BookingDrawer() {
           reason: reason.trim(),
           visit_notes: '',
         });
+        toast({
+          variant: 'success',
+          title: 'Appointment booked',
+          description: `${patientName} · ${fmtDate(date)} · ${fmt12(slot)}`,
+        });
       }
       close();
+    } catch (err) {
+      console.error(err);
+      toast({
+        variant: 'error',
+        title: isReschedule ? 'Could not reschedule' : 'Could not book',
+        description: err instanceof Error ? err.message : 'Please try again.',
+      });
     } finally {
       setSaving(false);
     }
@@ -140,7 +191,7 @@ export function BookingDrawer() {
             <div className="text-xs text-ink-3 mt-0.5">
               {isReschedule
                 ? 'Pick a new date and time'
-                : 'Search by phone — patient will be created if new'}
+                : 'Search by name or phone — patient will be created if new'}
             </div>
           </div>
           <button
@@ -174,41 +225,100 @@ export function BookingDrawer() {
                 )}
               </div>
             )
-          ) : (
-            <Field label="Patient phone" required hint="10-digit Indian mobile">
-              <Input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                placeholder="98XXXXXXXX"
-                autoFocus
-                mono
-                prefix={<Phone size={15} />}
-                suffix={searching ? <span>Searching…</span> : null}
-              />
-            </Field>
-          )}
-
-          {!isReschedule && phone.length >= 3 && !searching && (
-            <div className="mt-3">
-              {match ? (
-                <div className="flex items-center gap-3 px-3.5 py-3 rounded-[10px] bg-primary-tint border border-primary-light">
-                  <Avatar name={match.name} size={36} />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[13.5px] font-bold text-ink">{match.name}</div>
-                    <div className="text-[11.5px] text-ink-2 font-mono">
-                      {fmtPhone(match.phone)} · {match.age ?? '—'}y · {match.gender}
-                    </div>
-                  </div>
-                  <span className="text-[10.5px] font-bold text-primary-dark bg-white px-2 py-0.5 rounded-full">
-                    EXISTING
-                  </span>
+          ) : match ? (
+            <div className="flex items-center gap-3 px-3.5 py-3 rounded-[10px] bg-primary-tint border border-primary-light">
+              <Avatar name={match.name} size={36} />
+              <div className="flex-1 min-w-0">
+                <div className="text-[13.5px] font-bold text-ink">{match.name}</div>
+                <div className="text-[11.5px] text-ink-2 font-mono">
+                  {fmtPhone(match.phone)} · {match.age ?? '—'}y · {match.gender}
                 </div>
-              ) : phone.length === 10 ? (
-                <div className="px-3.5 py-3 rounded-[10px] bg-[#FFFBEB] border border-[#FDE68A]">
-                  <div className="text-[12.5px] font-bold text-[#92400E] mb-2">
-                    No patient found · add new
+              </div>
+              <span className="text-[10.5px] font-bold text-primary-dark bg-white px-2 py-0.5 rounded-full">
+                EXISTING
+              </span>
+              <button
+                onClick={clearMatch}
+                className="p-1 rounded text-ink-3 hover:bg-white cursor-pointer"
+                title="Change patient"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          ) : (
+            <>
+              <Field label="Patient" required hint="Search by name or 10-digit phone number">
+                <Input
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setAddingNew(false);
+                  }}
+                  placeholder="Type a name or phone…"
+                  autoFocus
+                  prefix={<Search size={15} />}
+                  suffix={searching ? <span>Searching…</span> : null}
+                />
+              </Field>
+
+              {!addingNew && debouncedQuery && !searching && (
+                <div className="mt-2 border border-border rounded-[10px] overflow-hidden bg-surface">
+                  {searchResults.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => pickMatch(p)}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-bg cursor-pointer text-left border-b border-border"
+                    >
+                      <Avatar name={p.name} size={32} />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[13px] font-semibold text-ink truncate">{p.name}</div>
+                        <div className="text-[11.5px] text-ink-3 font-mono">
+                          {fmtPhone(p.phone)} · {p.age ?? '—'}y · {p.gender}
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                  {searchResults.length === 0 && (
+                    <div className="px-3 py-3 text-[12.5px] text-ink-3">
+                      No matches for “{debouncedQuery}”.
+                    </div>
+                  )}
+                  <button
+                    onClick={startAddNew}
+                    className="w-full flex items-center gap-2 px-3 py-2.5 bg-bg hover:bg-primary-tint text-primary-dark cursor-pointer text-left text-[12.5px] font-semibold"
+                  >
+                    <UserPlus size={14} />
+                    Add as new patient
+                  </button>
+                </div>
+              )}
+
+              {addingNew && (
+                <div className="mt-3 px-3.5 py-3 rounded-[10px] bg-[#FFFBEB] border border-[#FDE68A]">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <div className="text-[12.5px] font-bold text-[#92400E]">New patient</div>
+                    <button
+                      onClick={() => setAddingNew(false)}
+                      className="text-[11.5px] text-[#92400E] hover:underline cursor-pointer"
+                    >
+                      ← Back to search
+                    </button>
                   </div>
-                  <div className="grid gap-2" style={{ gridTemplateColumns: '1fr 80px 1fr' }}>
+                  <div className="grid gap-2 mb-2" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                    <Field label="Phone" required>
+                      <Input
+                        value={newPatient.phone}
+                        onChange={(e) =>
+                          setNewPatient((p) => ({
+                            ...p,
+                            phone: e.target.value.replace(/\D/g, '').slice(0, 10),
+                          }))
+                        }
+                        placeholder="98XXXXXXXX"
+                        mono
+                        prefix={<Phone size={15} />}
+                      />
+                    </Field>
                     <Field label="Name" required>
                       <Input
                         value={newPatient.name}
@@ -216,6 +326,8 @@ export function BookingDrawer() {
                         placeholder="Full name"
                       />
                     </Field>
+                  </div>
+                  <div className="grid gap-2" style={{ gridTemplateColumns: '80px 1fr' }}>
                     <Field label="Age">
                       <Input
                         value={newPatient.age}
@@ -240,12 +352,8 @@ export function BookingDrawer() {
                     </Field>
                   </div>
                 </div>
-              ) : (
-                <div className="text-xs text-ink-3 px-1 py-2">
-                  Keep typing — searching as you go.
-                </div>
               )}
-            </div>
+            </>
           )}
 
           <div className="mt-5 flex flex-col gap-3.5">

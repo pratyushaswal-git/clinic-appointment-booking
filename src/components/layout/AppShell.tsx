@@ -5,6 +5,7 @@ import { BookingDrawer } from '@/components/appointments/BookingDrawer';
 import { AppointmentDetail } from '@/components/appointments/AppointmentDetail';
 import { PatientDrawer } from '@/components/patients/PatientDrawer';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { Toaster } from '@/components/shared/Toaster';
 import { useUI } from '@/store/ui';
 
 export function AppShell() {
@@ -23,6 +24,7 @@ export function AppShell() {
       {openApptId && <AppointmentDetail apptId={openApptId} />}
       {editingPatientId && <PatientDrawer />}
       <ConfirmDialog />
+      <Toaster />
     </div>
   );
 }

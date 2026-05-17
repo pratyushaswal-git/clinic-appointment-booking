@@ -9,6 +9,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { useUI } from '@/store/ui';
 import { usePatient } from '@/hooks/useData';
 import { deletePatient, updatePatient } from '@/db/patients';
+import { toast } from '@/store/toast';
 import { BLOOD_GROUPS, GENDERS } from '@/constants';
 import type { Gender } from '@/types';
 
@@ -66,6 +67,14 @@ export function PatientDrawer() {
         notes: form.notes.trim(),
       });
       close();
+      toast({ variant: 'success', title: 'Patient updated', description: form.name.trim() });
+    } catch (err) {
+      console.error(err);
+      toast({
+        variant: 'error',
+        title: 'Could not save changes',
+        description: err instanceof Error ? err.message : 'Please try again.',
+      });
     } finally {
       setSaving(false);
     }
@@ -171,15 +180,24 @@ export function PatientDrawer() {
             onClick={() =>
               openConfirm({
                 title: 'Delete this patient?',
-                message: `${patient!.name}'s profile will be removed from the patient list. Past appointment records are preserved.`,
+                message: `${patient!.name}'s profile will be removed from the patient list. Any upcoming appointments will be cancelled; past visit history is preserved.`,
                 confirmLabel: 'Delete patient',
                 danger: true,
                 onConfirm: async () => {
-                  await deletePatient(editingId!);
+                  const name = patient!.name;
+                  const { cancelledCount } = await deletePatient(editingId!);
                   close();
                   if (location.pathname.startsWith(`/patients/${editingId}`)) {
                     navigate('/patients');
                   }
+                  toast({
+                    variant: 'info',
+                    title: 'Patient deleted',
+                    description:
+                      cancelledCount > 0
+                        ? `${name} · ${cancelledCount} upcoming appointment${cancelledCount > 1 ? 's' : ''} cancelled`
+                        : name,
+                  });
                 },
               })
             }
