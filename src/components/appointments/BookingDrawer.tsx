@@ -103,8 +103,18 @@ export function BookingDrawer() {
   const taken = takenSlotsForDate(date, appts);
 
   const isExisting = !!match;
+  // Duplicate-phone guard: if the new-patient form's phone matches an existing
+  // (non-deleted) patient's phone exactly, block the create so we don't end up
+  // with two records under the same number.
+  const duplicatePatient = useMemo(() => {
+    if (!addingNew || newPatient.phone.length !== 10) return null;
+    return patients.find((p) => p.phone === newPatient.phone) ?? null;
+  }, [addingNew, newPatient.phone, patients]);
   const newPatientValid =
-    addingNew && newPatient.phone.length === 10 && newPatient.name.trim().length > 0;
+    addingNew &&
+    newPatient.phone.length === 10 &&
+    newPatient.name.trim().length > 0 &&
+    !duplicatePatient;
   const canSubmit = isReschedule
     ? !!slot && !!date && !!editingAppt
     : !!slot && !!date && (isExisting || newPatientValid);
@@ -357,6 +367,28 @@ export function BookingDrawer() {
                       />
                     </Field>
                   </div>
+                  {duplicatePatient && (
+                    <div
+                      className="mt-3 px-3 py-2.5 rounded-md text-[12.5px] flex items-center gap-2.5 flex-wrap"
+                      style={{
+                        background: 'var(--c-danger-light)',
+                        border: '1px solid var(--c-danger)',
+                        color: 'var(--c-danger)',
+                      }}
+                    >
+                      <span className="font-semibold">
+                        {fmtPhone(duplicatePatient.phone)} is already registered to{' '}
+                        <b className="text-ink">{duplicatePatient.name}</b>.
+                      </span>
+                      <button
+                        onClick={() => pickMatch(duplicatePatient)}
+                        className="ml-auto text-[11.5px] font-bold underline cursor-pointer"
+                        style={{ color: 'var(--c-danger)' }}
+                      >
+                        Use existing patient
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Clock, Stethoscope, User, RefreshCw, Plus, Trash2, Coffee, Sun, Moon } from 'lucide-react';
 import { clsx } from 'clsx';
 import { Topbar } from '@/components/shared/Topbar';
@@ -11,6 +11,7 @@ import { useSettings } from '@/hooks/useData';
 import { useTheme } from '@/store/theme';
 import { saveSettings } from '@/db/settings';
 import { uid } from '@/db';
+import { toast } from '@/store/toast';
 import { DAY_FULL, SLOT_DURATIONS } from '@/constants';
 import { fmt12, fmtDate, todayISO } from '@/utils/dateUtils';
 import type { BreakTime, Settings, WorkingHourBlock } from '@/types';
@@ -434,6 +435,81 @@ function SessionEditor({
   );
 }
 
+function ClinicIdentityCard({ settings }: { settings: Settings }) {
+  const [clinicName, setClinicName] = useState(settings.clinic_name);
+  const [doctorName, setDoctorName] = useState(settings.doctor_name);
+  const [saving, setSaving] = useState(false);
+
+  // Keep local state in sync if the underlying record changes from another tab / device
+  useEffect(() => {
+    setClinicName(settings.clinic_name);
+    setDoctorName(settings.doctor_name);
+  }, [settings.clinic_name, settings.doctor_name]);
+
+  const dirty =
+    clinicName.trim() !== settings.clinic_name ||
+    doctorName.trim() !== settings.doctor_name;
+  const valid = clinicName.trim().length > 0 && doctorName.trim().length > 0;
+
+  async function save() {
+    if (!dirty || !valid || saving) return;
+    setSaving(true);
+    try {
+      await saveSettings({
+        clinic_name: clinicName.trim(),
+        doctor_name: doctorName.trim(),
+      });
+      toast({ variant: 'success', title: 'Clinic details saved' });
+    } catch (err) {
+      console.error(err);
+      toast({
+        variant: 'error',
+        title: 'Could not save',
+        description: err instanceof Error ? err.message : 'Please try again.',
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function reset() {
+    setClinicName(settings.clinic_name);
+    setDoctorName(settings.doctor_name);
+  }
+
+  return (
+    <Card title="Clinic identity" subtitle="Shown in the app header and on printed invoices">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Field label="Clinic name" required>
+          <Input
+            value={clinicName}
+            onChange={(e) => setClinicName(e.target.value)}
+            placeholder="e.g. Sahyog Clinic"
+          />
+        </Field>
+        <Field label="Doctor name" required>
+          <Input
+            value={doctorName}
+            onChange={(e) => setDoctorName(e.target.value)}
+            placeholder="e.g. A. Mehta"
+          />
+        </Field>
+      </div>
+      <div className="flex items-center justify-end gap-2 mt-4">
+        {dirty && (
+          <span className="text-[11.5px] text-ink-3 mr-auto italic">Unsaved changes</span>
+        )}
+        <Button variant="ghost" size="sm" onClick={reset} disabled={!dirty || saving}>
+          Reset
+        </Button>
+        <Button variant="primary" size="sm" onClick={save} disabled={!dirty || !valid || saving}>
+          {saving ? 'Saving…' : 'Save changes'}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
 function ClinicSettings() {
   const settings = useSettings();
   const theme = useTheme((s) => s.theme);
@@ -471,22 +547,7 @@ function ClinicSettings() {
         </div>
       </Card>
 
-      <Card title="Clinic identity" subtitle="Shown in the app header and on printed invoices">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label="Clinic name">
-            <Input
-              value={settings.clinic_name}
-              onChange={(e) => void saveSettings({ clinic_name: e.target.value })}
-            />
-          </Field>
-          <Field label="Doctor name">
-            <Input
-              value={settings.doctor_name}
-              onChange={(e) => void saveSettings({ doctor_name: e.target.value })}
-            />
-          </Field>
-        </div>
-      </Card>
+      <ClinicIdentityCard settings={settings} />
 
       <Card title="Localization">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Wallet, Calendar, Ban, RotateCcw } from 'lucide-react';
+import { X, Wallet, Calendar, Ban, RotateCcw, Pencil, Check } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Toggle } from '@/components/ui/Toggle';
@@ -26,6 +26,8 @@ export function AppointmentDetail({ apptId }: Props) {
   const openConfirm = useUI((s) => s.openConfirm);
   const navigate = useNavigate();
   const [notes, setNotes] = useState('');
+  const [editingReason, setEditingReason] = useState(false);
+  const [reasonDraft, setReasonDraft] = useState('');
 
   useEffect(() => {
     setNotes(appt?.visit_notes ?? '');
@@ -43,6 +45,22 @@ export function AppointmentDetail({ apptId }: Props) {
   function restore() {
     void updateAppointment(apptId, { status: 'scheduled', cancellation_reason: '' });
     toast({ variant: 'success', title: 'Appointment restored', description: `${patient!.name} · ${fmtDate(appt!.date)} · ${fmt12(appt!.time_slot)}` });
+  }
+
+  function beginEditReason() {
+    setReasonDraft(appt?.cancellation_reason ?? '');
+    setEditingReason(true);
+  }
+
+  async function saveReason() {
+    await updateAppointment(apptId, { cancellation_reason: reasonDraft.trim() });
+    setEditingReason(false);
+    toast({ variant: 'success', title: 'Reason updated' });
+  }
+
+  function cancelEditReason() {
+    setEditingReason(false);
+    setReasonDraft('');
   }
 
   return (
@@ -106,14 +124,51 @@ export function AppointmentDetail({ apptId }: Props) {
                     {appt.status === 'cancelled' ? 'Appointment cancelled' : 'Marked as no-show'}
                   </div>
                   {appt.status === 'cancelled' && (
-                    <div className="text-[12px] text-ink-2 mt-1 leading-relaxed">
-                      {appt.cancellation_reason ? (
-                        <>
-                          <span className="text-ink-3">Reason: </span>
-                          <span className="text-ink">{appt.cancellation_reason}</span>
-                        </>
+                    <div className="text-[12px] mt-1 leading-relaxed">
+                      {editingReason ? (
+                        <div className="flex flex-col gap-1.5 mt-1">
+                          <textarea
+                            value={reasonDraft}
+                            onChange={(e) => setReasonDraft(e.target.value)}
+                            placeholder="Reason for cancellation"
+                            autoFocus
+                            className="w-full min-h-[48px] px-2.5 py-1.5 border border-border rounded-md text-[12.5px] text-ink resize-y outline-none bg-surface focus:border-primary"
+                            style={{ fontFamily: 'inherit' }}
+                          />
+                          <div className="flex justify-end gap-1.5">
+                            <Button variant="ghost" size="sm" onClick={cancelEditReason}>
+                              Cancel
+                            </Button>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              icon={<Check size={12} />}
+                              onClick={saveReason}
+                            >
+                              Save
+                            </Button>
+                          </div>
+                        </div>
                       ) : (
-                        <span className="text-ink-3 italic">No reason recorded</span>
+                        <div className="flex items-start gap-1.5 group">
+                          <div className="flex-1 min-w-0 text-ink-2">
+                            {appt.cancellation_reason ? (
+                              <>
+                                <span className="text-ink-3">Reason: </span>
+                                <span className="text-ink">{appt.cancellation_reason}</span>
+                              </>
+                            ) : (
+                              <span className="text-ink-3 italic">No reason recorded</span>
+                            )}
+                          </div>
+                          <button
+                            onClick={beginEditReason}
+                            className="p-1 -m-1 rounded text-ink-3 hover:text-primary-dark cursor-pointer opacity-60 hover:opacity-100"
+                            title="Edit reason"
+                          >
+                            <Pencil size={12} />
+                          </button>
+                        </div>
                       )}
                     </div>
                   )}
