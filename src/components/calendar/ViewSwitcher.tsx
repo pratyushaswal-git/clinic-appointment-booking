@@ -1,6 +1,7 @@
 import { LayoutGrid, Calendar, List } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useUI } from '@/store/ui';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const OPTS = [
   { id: 'week', icon: <LayoutGrid size={14} />, label: 'Week' },
@@ -11,9 +12,11 @@ const OPTS = [
 export function ViewSwitcher() {
   const current = useUI((s) => s.calendarView);
   const set = useUI((s) => s.setCalendarView);
+  const isMobile = useMediaQuery('(max-width: 767px)');
+  const opts = isMobile ? OPTS.filter((o) => o.id !== 'week') : OPTS;
   return (
     <div className="inline-flex p-[3px] bg-bg border border-border rounded-[9px]">
-      {OPTS.map((o) => (
+      {opts.map((o) => (
         <button
           key={o.id}
           onClick={() => set(o.id)}

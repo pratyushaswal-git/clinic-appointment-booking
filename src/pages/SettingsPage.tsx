@@ -121,24 +121,30 @@ function ScheduleSettings() {
             return (
               <div
                 key={wd}
-                className="grid items-center gap-3 px-3 py-2.5 border border-border rounded-[10px]"
+                className="px-3 py-2.5 border border-border rounded-[10px]"
                 style={{
-                  gridTemplateColumns: '110px 1fr 1fr 90px',
                   background: closed ? 'var(--c-bg)' : 'var(--c-surface)',
                 }}
               >
-                <div
-                  className={clsx(
-                    'text-[13px] font-semibold',
-                    closed ? 'text-ink-3' : 'text-ink'
-                  )}
-                >
-                  {DAY_FULL[wd]}
+                <div className="flex items-center justify-between gap-3">
+                  <div
+                    className={clsx(
+                      'text-[13px] font-semibold',
+                      closed ? 'text-ink-3' : 'text-ink'
+                    )}
+                  >
+                    {DAY_FULL[wd]}
+                    {closed && (
+                      <span className="ml-2 text-xs font-normal italic text-ink-3">Closed</span>
+                    )}
+                  </div>
+                  <Toggle
+                    on={!closed}
+                    onChange={(v) => void toggleDayOpen(settings, wd, v)}
+                  />
                 </div>
-                {closed ? (
-                  <div className="col-span-2 text-xs text-ink-3 italic">Closed</div>
-                ) : (
-                  <>
+                {!closed && (
+                  <div className="mt-2 grid gap-2 grid-cols-1 lg:grid-cols-2">
                     <SessionEditor
                       label="Morning"
                       block={blocks[0]}
@@ -169,14 +175,8 @@ function ScheduleSettings() {
                         Add evening session
                       </button>
                     )}
-                  </>
+                  </div>
                 )}
-                <div className="flex justify-end">
-                  <Toggle
-                    on={!closed}
-                    onChange={(v) => void toggleDayOpen(settings, wd, v)}
-                  />
-                </div>
               </div>
             );
           })}
@@ -290,7 +290,12 @@ function BreakForm({ onCancel, onSave }: { onCancel: () => void; onSave: (b: Bre
         </KindButton>
       </div>
 
-      <div className="grid gap-2.5" style={{ gridTemplateColumns: kind === 'onetime' ? '1fr 1fr 1fr 1.2fr' : '1fr 1fr 1.2fr' }}>
+      <div
+        className={clsx(
+          'grid gap-2.5 grid-cols-1 sm:grid-cols-2',
+          kind === 'onetime' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+        )}
+      >
         {kind === 'onetime' && (
           <Field label="Date">
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />

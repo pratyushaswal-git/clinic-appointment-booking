@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 import { Topbar } from '@/components/shared/Topbar';
@@ -10,14 +11,26 @@ import { TodayPanel } from '@/components/calendar/TodayPanel';
 import { ViewSwitcher } from '@/components/calendar/ViewSwitcher';
 import { useAppointments } from '@/hooks/useData';
 import { useUI } from '@/store/ui';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { fmtDateLong, todayISO } from '@/utils/dateUtils';
 
 export function DashboardPage() {
   const view = useUI((s) => s.calendarView);
+  const setView = useUI((s) => s.setCalendarView);
   const openBooking = useUI((s) => s.openBooking);
   const appts = useAppointments();
   const today = todayISO();
   const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 767px)');
+  const isBelowNb = useMediaQuery('(max-width: 1439px)');
+
+  // Week view is unreadable below md — auto-switch to Day. The ViewSwitcher
+  // also hides the Week pill on mobile, so the user can't re-trigger it.
+  useEffect(() => {
+    if (isMobile && view === 'week') setView('day');
+  }, [isMobile, view, setView]);
+
+  const showTodayRail = view !== 'agenda' && !isBelowNb;
 
   const todayAppts = appts.filter((a) => a.date === today && a.status !== 'cancelled');
   const completed = todayAppts.filter((a) => a.status === 'completed').length;
@@ -62,8 +75,7 @@ export function DashboardPage() {
       <div
         className="flex-1 min-h-0 grid gap-4 p-4 bg-bg overflow-hidden"
         style={{
-          gridTemplateColumns:
-            view === 'agenda' ? '1fr' : 'minmax(0, 1fr) 320px',
+          gridTemplateColumns: showTodayRail ? 'minmax(0, 1fr) 320px' : '1fr',
         }}
       >
         <div className="bg-surface border border-border rounded-2xl overflow-hidden flex flex-col min-h-0">
@@ -71,8 +83,8 @@ export function DashboardPage() {
           {view === 'day' && <DayFocused />}
           {view === 'agenda' && <AgendaList />}
         </div>
-        {view !== 'agenda' && (
-          <div className="hidden lg:flex flex-col min-h-0">
+        {showTodayRail && (
+          <div className="flex flex-col min-h-0">
             <TodayPanel />
           </div>
         )}
