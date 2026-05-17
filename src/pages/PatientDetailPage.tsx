@@ -17,6 +17,7 @@ export function PatientDetailPage() {
   const appts = useAppointments();
   const openBooking = useUI((s) => s.openBooking);
   const openAppt = useUI((s) => s.openAppt);
+  const openPatientEdit = useUI((s) => s.openPatientEdit);
   const navigate = useNavigate();
   const today = todayISO();
 
@@ -59,7 +60,11 @@ export function PatientDetailPage() {
         }
         right={
           <>
-            <Button variant="secondary" icon={<Edit3 size={14} />} disabled>
+            <Button
+              variant="secondary"
+              icon={<Edit3 size={14} />}
+              onClick={() => openPatientEdit(patient.id)}
+            >
               Edit details
             </Button>
             <Button variant="primary" icon={<Plus size={16} />} onClick={() => openBooking()}>

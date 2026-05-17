@@ -3,11 +3,13 @@ import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
 import { BookingDrawer } from '@/components/appointments/BookingDrawer';
 import { AppointmentDetail } from '@/components/appointments/AppointmentDetail';
+import { PatientDrawer } from '@/components/patients/PatientDrawer';
 import { useUI } from '@/store/ui';
 
 export function AppShell() {
   const bookingOpen = useUI((s) => s.bookingOpen);
   const openApptId = useUI((s) => s.openApptId);
+  const editingPatientId = useUI((s) => s.editingPatientId);
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-bg">
@@ -18,6 +20,7 @@ export function AppShell() {
       <BottomNav />
       {bookingOpen && <BookingDrawer />}
       {openApptId && <AppointmentDetail apptId={openApptId} />}
+      {editingPatientId && <PatientDrawer />}
     </div>
   );
 }

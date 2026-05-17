@@ -8,7 +8,7 @@ import {
   STATUS_META,
 } from '@/constants';
 import { fmt12, fmtDateLong, fmtISO, getWeekDates, parseISO, todayISO } from '@/utils/dateUtils';
-import { blocksForDate, generateSlots } from '@/utils/slotUtils';
+import { blocksForDate, generateSlots, isPastSlot } from '@/utils/slotUtils';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -72,7 +72,9 @@ export function DayFocused() {
                 <span className="font-mono text-[13px] font-semibold">
                   {String(dd.getDate()).padStart(2, '0')}
                 </span>
-                {tdy && !active && <span className="w-1 h-1 rounded-full bg-primary" />}
+                {tdy && !active && (
+                  <span className="text-[8.5px] text-primary font-bold leading-none">today</span>
+                )}
               </button>
             );
           })}
@@ -137,7 +139,22 @@ function SessionBlock({ title, block, slots, date, appts, patientMap, onBook, on
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {slots.map((slot) => {
           const appt = appts.find((a) => a.time_slot === slot);
+          const past = isPastSlot(date, slot);
           if (!appt) {
+            if (past) {
+              return (
+                <div
+                  key={slot}
+                  className="flex items-center gap-3 px-3.5 py-2.5 border border-dashed border-border rounded-[10px] bg-bg text-left cursor-not-allowed opacity-60"
+                  title="Past time"
+                >
+                  <span className="font-mono text-[13px] text-ink-3 w-16 tabular-nums">
+                    {fmt12(slot)}
+                  </span>
+                  <span className="text-[12.5px] text-ink-3 flex-1">Past</span>
+                </div>
+              );
+            }
             return (
               <button
                 key={slot}

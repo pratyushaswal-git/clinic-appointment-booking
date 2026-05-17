@@ -21,6 +21,7 @@ export function AppointmentDetail({ apptId }: Props) {
   const appt = useAppointment(apptId);
   const patient = usePatient(appt?.patient_id ?? null);
   const close = useUI((s) => s.closeAppt);
+  const openBooking = useUI((s) => s.openBooking);
   const navigate = useNavigate();
   const [notes, setNotes] = useState('');
 
@@ -153,7 +154,15 @@ export function AppointmentDetail({ apptId }: Props) {
           >
             View patient profile
           </Button>
-          <Button variant="secondary" size="sm" icon={<Calendar size={14} />} disabled>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Calendar size={14} />}
+            onClick={() => {
+              close();
+              openBooking({ rescheduleApptId: appt!.id });
+            }}
+          >
             Reschedule
           </Button>
         </div>

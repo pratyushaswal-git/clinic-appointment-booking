@@ -1,5 +1,13 @@
 import type { Appointment, DayWorkingHours, Settings, WorkingHourBlock } from '@/types';
-import { parseISO } from './dateUtils';
+import { fmtISO, parseISO } from './dateUtils';
+
+export function isPastSlot(iso: string, slot: string, now: Date = new Date()): boolean {
+  const today = fmtISO(now);
+  if (iso < today) return true;
+  if (iso > today) return false;
+  const [h, m] = slot.split(':').map(Number);
+  return h * 60 + m <= now.getHours() * 60 + now.getMinutes();
+}
 
 export function generateSlots(blocks: WorkingHourBlock[], durationMins: number): string[] {
   if (!blocks?.length) return [];

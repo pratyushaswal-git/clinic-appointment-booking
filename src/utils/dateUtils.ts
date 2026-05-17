@@ -46,4 +46,9 @@ export function getWeekDates(anchor: Date = new Date()): string[] {
   return Array.from({ length: 7 }, (_, i) => fmtISO(addDays(monday, i)));
 }
 
+export function getDateRange(days: number, anchor: Date = new Date()): string[] {
+  const start = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
+  return Array.from({ length: days }, (_, i) => fmtISO(addDays(start, i)));
+}
+
 export { DAY_SHORT, DAY_FULL, MONTH_SHORT, format, parse };
