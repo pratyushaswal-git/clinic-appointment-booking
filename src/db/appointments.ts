@@ -39,3 +39,23 @@ export async function cancelAppointment(id: string, reason?: string): Promise<vo
     updated_at: Date.now(),
   });
 }
+
+export async function normalizePastScheduled(today: string): Promise<number> {
+  const stale = await db.appointments
+    .where('date')
+    .below(today)
+    .filter((a) => a.status === 'scheduled' && !a.is_deleted)
+    .toArray();
+  if (stale.length === 0) return 0;
+  const now = Date.now();
+  await db.transaction('rw', db.appointments, async () => {
+    for (const a of stale) {
+      await db.appointments.update(a.id, {
+        status: 'no_show',
+        cancellation_reason: 'Auto: missed visit',
+        updated_at: now,
+      });
+    }
+  });
+  return stale.length;
+}

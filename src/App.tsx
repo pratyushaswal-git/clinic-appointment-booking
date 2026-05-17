@@ -8,6 +8,9 @@ import { PatientDetailPage } from '@/pages/PatientDetailPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { useAuth } from '@/store/auth';
 import { seedIfEmpty } from '@/db/seed';
+import { normalizePastScheduled } from '@/db/appointments';
+import { todayISO } from '@/utils/dateUtils';
+import { toast } from '@/store/toast';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const authed = useAuth((s) => s.authed);
@@ -19,7 +22,22 @@ export default function App() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    seedIfEmpty().finally(() => setReady(true));
+    (async () => {
+      try {
+        await seedIfEmpty();
+        const n = await normalizePastScheduled(todayISO());
+        if (n > 0) {
+          toast({
+            variant: 'info',
+            title: `${n} past appointment${n > 1 ? 's' : ''} auto-marked as no-show`,
+            description: 'No status update was made after the visit date. Open one to Restore if needed.',
+            duration: 6000,
+          });
+        }
+      } finally {
+        setReady(true);
+      }
+    })();
   }, []);
 
   if (!ready) {
