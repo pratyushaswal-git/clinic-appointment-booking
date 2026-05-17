@@ -65,7 +65,7 @@ export function PatientsPage() {
       <div className="flex-1 overflow-y-auto p-4 bg-bg">
         <div className="bg-surface border border-border rounded-2xl overflow-hidden">
           <div
-            className="hidden md:grid px-5 py-2.5 gap-3.5 bg-bg border-b border-border text-[10.5px] font-bold text-ink-3 uppercase tracking-wide"
+            className="hidden lg:grid px-5 py-2.5 gap-3.5 bg-bg border-b border-border text-[10.5px] font-bold text-ink-3 uppercase tracking-wide"
             style={{ gridTemplateColumns: '1fr 130px 100px 90px 110px 110px' }}
           >
             <span>Patient</span>
@@ -79,31 +79,31 @@ export function PatientsPage() {
             <div
               key={p.id}
               onClick={() => navigate(`/patients/${p.id}`)}
-              className="md:grid flex items-center gap-3.5 px-5 py-3 border-b border-border cursor-pointer hover:bg-bg"
+              className="lg:grid flex items-center gap-3.5 px-5 py-3 border-b border-border cursor-pointer hover:bg-bg"
               style={{ gridTemplateColumns: '1fr 130px 100px 90px 110px 110px' }}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <Avatar name={p.name} size={36} />
                 <div className="min-w-0">
-                  <div className="text-[13.5px] font-semibold text-ink">{p.name}</div>
+                  <div className="text-[13.5px] font-semibold text-ink truncate">{p.name}</div>
                   {p.notes && (
                     <div className="text-[11.5px] text-ink-3 truncate">{p.notes}</div>
                   )}
                 </div>
               </div>
-              <div className="hidden md:block text-[12.5px] text-ink-2 font-mono">
+              <div className="hidden lg:block text-[12.5px] text-ink-2 font-mono">
                 {fmtPhone(p.phone)}
               </div>
-              <div className="hidden md:block text-[12.5px] text-ink-2">
+              <div className="hidden lg:block text-[12.5px] text-ink-2">
                 {p.age ?? '—'}y · {p.gender[0].toUpperCase()}
               </div>
-              <div className="hidden md:block text-[12.5px] text-ink-2 font-mono">
+              <div className="hidden lg:block text-[12.5px] text-ink-2 font-mono">
                 {p.blood_group || '—'}
               </div>
-              <div className="hidden md:block text-[12.5px] font-semibold text-ink font-mono">
+              <div className="hidden lg:block text-[12.5px] font-semibold text-ink font-mono">
                 {visitCount(p.id)}
               </div>
-              <div className="hidden md:block text-[12.5px] text-ink-2 font-mono">
+              <div className="hidden lg:block text-[12.5px] text-ink-2 font-mono">
                 {lastVisit(p.id) ? fmtDate(lastVisit(p.id)!) : <span className="text-ink-3">—</span>}
               </div>
             </div>

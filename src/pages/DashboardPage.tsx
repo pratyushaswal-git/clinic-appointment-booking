@@ -53,7 +53,7 @@ export function DashboardPage() {
               variant="secondary"
               icon={<Search size={15} />}
               onClick={() => navigate('/patients')}
-              className="hidden md:inline-flex"
+              className="hidden lg:inline-flex"
             >
               Patients
             </Button>

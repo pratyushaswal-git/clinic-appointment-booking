@@ -413,14 +413,14 @@ function SessionEditor({
           type="time"
           value={block.start}
           onChange={(e) => onChange({ start: e.target.value })}
-          className="font-mono text-[12.5px] text-ink font-semibold bg-transparent outline-none border-none px-1 min-w-0 w-[88px] cursor-pointer"
+          className="font-mono text-[12.5px] text-ink font-semibold bg-transparent outline-none border-none px-1 min-w-0 flex-1 max-w-[90px] cursor-pointer"
         />
         <span className="text-ink-3 text-[11px]">→</span>
         <input
           type="time"
           value={block.end}
           onChange={(e) => onChange({ end: e.target.value })}
-          className="font-mono text-[12.5px] text-ink font-semibold bg-transparent outline-none border-none px-1 min-w-0 w-[88px] cursor-pointer"
+          className="font-mono text-[12.5px] text-ink font-semibold bg-transparent outline-none border-none px-1 min-w-0 flex-1 max-w-[90px] cursor-pointer"
         />
       </div>
       <button

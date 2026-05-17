@@ -14,6 +14,7 @@ dist-ssr
 .env
 .env.local
 design_extract/
+qa-screens/
 
 
 # Editor directories and files
