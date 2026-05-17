@@ -57,7 +57,21 @@ export function AppointmentDetail({ apptId }: Props) {
           <div className="flex items-center gap-3 min-w-0">
             <Avatar name={patient.name} size={40} />
             <div className="min-w-0">
-              <div className="text-[15px] font-bold text-ink truncate">{patient.name}</div>
+              <div className="flex items-center gap-1.5">
+                <div className="text-[15px] font-bold text-ink truncate">{patient.name}</div>
+                {patient.is_deleted && (
+                  <span
+                    className="shrink-0 text-[9.5px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full"
+                    style={{
+                      background: 'var(--c-danger-light)',
+                      color: 'var(--c-danger)',
+                    }}
+                    title="This patient has been removed from the active list"
+                  >
+                    Deleted
+                  </span>
+                )}
+              </div>
               <div className="text-[11.5px] text-ink-2 font-mono">
                 {fmtPhone(patient.phone)} · {patient.age ?? '—'}y · {patient.gender}
               </div>
