@@ -1,4 +1,4 @@
-import { Calendar, Users, Settings as SettingsIcon, LayoutGrid } from 'lucide-react';
+import { Calendar, Users, Settings as SettingsIcon, List } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { clsx } from 'clsx';
 import type { ReactNode } from 'react';
@@ -12,7 +12,7 @@ interface Tab {
 
 const TABS: Tab[] = [
   { to: '/', end: true, label: 'Today', icon: <Calendar size={20} /> },
-  { to: '/calendar', label: 'Calendar', icon: <LayoutGrid size={20} /> },
+  { to: '/calendar', label: 'Upcoming', icon: <List size={20} /> },
   { to: '/patients', label: 'Patients', icon: <Users size={20} /> },
   { to: '/settings', label: 'More', icon: <SettingsIcon size={20} /> },
 ];

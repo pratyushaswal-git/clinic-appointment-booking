@@ -7,8 +7,10 @@ interface Props {
 
 export function StatCard({ label, value, accent, sub }: Props) {
   return (
-    <div className="flex-1 min-w-0 bg-surface border border-border rounded-xl px-4 py-3.5">
-      <div className="text-[11.5px] uppercase tracking-wide font-semibold text-ink-3">{label}</div>
+    <div className="shrink-0 sm:flex-1 sm:shrink min-w-[140px] bg-surface border border-border rounded-xl px-4 py-3.5">
+      <div className="text-[11.5px] uppercase tracking-wide font-semibold text-ink-3 truncate">
+        {label}
+      </div>
       <div className="flex items-baseline gap-2 mt-1">
         <div
           className="font-mono font-semibold text-[26px] tracking-tight"
@@ -16,7 +18,7 @@ export function StatCard({ label, value, accent, sub }: Props) {
         >
           {value}
         </div>
-        {sub && <div className="text-xs text-ink-3">{sub}</div>}
+        {sub && <div className="text-xs text-ink-3 truncate">{sub}</div>}
       </div>
     </div>
   );

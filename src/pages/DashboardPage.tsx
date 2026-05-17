@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 import { Topbar } from '@/components/shared/Topbar';
 import { StatCard } from '@/components/shared/StatCard';
@@ -21,6 +21,7 @@ export function DashboardPage() {
   const appts = useAppointments();
   const today = todayISO();
   const navigate = useNavigate();
+  const location = useLocation();
   const isMobile = useMediaQuery('(max-width: 767px)');
   const isBelowNb = useMediaQuery('(max-width: 1439px)');
 
@@ -29,6 +30,15 @@ export function DashboardPage() {
   useEffect(() => {
     if (isMobile && view === 'week') setView('day');
   }, [isMobile, view, setView]);
+
+  // Bottom-nav routing: the "Today" and "Calendar" tabs both point at
+  // DashboardPage but should feel distinct on mobile. We use the pathname
+  // as the trigger so manual ViewSwitcher changes in between aren't lost.
+  useEffect(() => {
+    if (!isMobile) return;
+    if (location.pathname === '/calendar') setView('agenda');
+    else if (location.pathname === '/') setView('day');
+  }, [location.pathname, isMobile, setView]);
 
   const showTodayRail = view !== 'agenda' && !isBelowNb;
 
