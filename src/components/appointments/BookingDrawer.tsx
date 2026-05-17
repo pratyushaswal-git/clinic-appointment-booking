@@ -177,7 +177,7 @@ export function BookingDrawer() {
       <div
         onClick={close}
         className="fixed inset-0 z-40"
-        style={{ background: 'rgba(15,23,42,0.4)', backdropFilter: 'blur(2px)' }}
+        style={{ background: 'var(--c-scrim)', backdropFilter: 'blur(2px)' }}
       />
       <div
         className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-surface shadow-2xl flex flex-col z-50 animate-slide-right"
@@ -294,12 +294,18 @@ export function BookingDrawer() {
               )}
 
               {addingNew && (
-                <div className="mt-3 px-3.5 py-3 rounded-[10px] bg-[#FFFBEB] border border-[#FDE68A]">
+                <div
+                  className="mt-3 px-3.5 py-3 rounded-[10px]"
+                  style={{ background: 'var(--c-warn-bg)', border: '1px solid var(--c-warn-border)' }}
+                >
                   <div className="flex items-center justify-between mb-2.5">
-                    <div className="text-[12.5px] font-bold text-[#92400E]">New patient</div>
+                    <div className="text-[12.5px] font-bold" style={{ color: 'var(--c-warn-text)' }}>
+                      New patient
+                    </div>
                     <button
                       onClick={() => setAddingNew(false)}
-                      className="text-[11.5px] text-[#92400E] hover:underline cursor-pointer"
+                      className="text-[11.5px] hover:underline cursor-pointer"
+                      style={{ color: 'var(--c-warn-text)' }}
                     >
                       ← Back to search
                     </button>

@@ -166,9 +166,9 @@ function WeekCell({ inRange, past, appt, patient, isToday, slot, onClick }: Cell
   const baseStyle: React.CSSProperties = {
     minHeight: 42,
     padding: 3,
-    borderTop: isHour ? '1px solid var(--c-border)' : '1px dashed rgba(203,213,225,0.7)',
+    borderTop: isHour ? '1px solid var(--c-border)' : '1px dashed var(--c-border)',
     borderLeft: '1px solid var(--c-border)',
-    background: isToday ? 'rgba(204,251,241,0.55)' : 'var(--c-surface)',
+    background: isToday ? 'var(--c-today-tint)' : 'var(--c-surface)',
     cursor: inRange && !past ? 'pointer' : 'default',
     position: 'relative',
   };
@@ -179,7 +179,7 @@ function WeekCell({ inRange, past, appt, patient, isToday, slot, onClick }: Cell
         style={{
           ...baseStyle,
           background:
-            'repeating-linear-gradient(135deg, #F1F5F9, #F1F5F9 4px, #FFFFFF 4px, #FFFFFF 8px)',
+            'repeating-linear-gradient(135deg, var(--c-hatch-a), var(--c-hatch-a) 4px, var(--c-hatch-b) 4px, var(--c-hatch-b) 8px)',
           cursor: 'default',
         }}
       />
@@ -192,7 +192,7 @@ function WeekCell({ inRange, past, appt, patient, isToday, slot, onClick }: Cell
         style={{
           ...baseStyle,
           background:
-            'repeating-linear-gradient(135deg, #F8FAFC, #F8FAFC 4px, #FFFFFF 4px, #FFFFFF 8px)',
+            'repeating-linear-gradient(135deg, var(--c-hatch-a), var(--c-hatch-a) 4px, var(--c-hatch-b) 4px, var(--c-hatch-b) 8px)',
           cursor: 'not-allowed',
           opacity: 0.7,
         }}
@@ -211,7 +211,7 @@ function WeekCell({ inRange, past, appt, patient, isToday, slot, onClick }: Cell
           e.currentTarget.style.background = 'var(--c-primary-light)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.background = isToday ? 'rgba(204,251,241,0.55)' : 'var(--c-surface)';
+          e.currentTarget.style.background = isToday ? 'var(--c-today-tint)' : 'var(--c-surface)';
         }}
       >
         <div className="absolute inset-0 flex items-center justify-center text-primary-dark opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">

@@ -7,6 +7,7 @@ import { PatientsPage } from '@/pages/PatientsPage';
 import { PatientDetailPage } from '@/pages/PatientDetailPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { useAuth } from '@/store/auth';
+import { useTheme } from '@/store/theme';
 import { seedIfEmpty } from '@/db/seed';
 import { normalizePastScheduled } from '@/db/appointments';
 import { todayISO } from '@/utils/dateUtils';
@@ -20,6 +21,11 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const [ready, setReady] = useState(false);
+  const theme = useTheme((s) => s.theme);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
 
   useEffect(() => {
     (async () => {

@@ -85,7 +85,7 @@ export function PatientDrawer() {
       <div
         onClick={close}
         className="fixed inset-0 z-40"
-        style={{ background: 'rgba(15,23,42,0.4)', backdropFilter: 'blur(2px)' }}
+        style={{ background: 'var(--c-scrim)', backdropFilter: 'blur(2px)' }}
       />
       <div className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-surface shadow-2xl flex flex-col z-50 animate-slide-right">
         <div className="flex items-center justify-between px-5 pt-4 pb-3.5 border-b border-border">

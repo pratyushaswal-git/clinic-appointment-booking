@@ -34,7 +34,7 @@ export function ConfirmDialog() {
       <div
         onClick={close}
         className="fixed inset-0 z-[60]"
-        style={{ background: 'rgba(15,23,42,0.5)', backdropFilter: 'blur(2px)' }}
+        style={{ background: 'var(--c-scrim-strong)', backdropFilter: 'blur(2px)' }}
       />
       <div className="fixed top-1/2 left-1/2 z-[61] w-[92%] max-w-[420px] -translate-x-1/2 -translate-y-1/2 bg-surface rounded-2xl shadow-2xl border border-border overflow-hidden animate-slide-up">
         <div className="px-5 pt-5 pb-4 flex gap-3.5">

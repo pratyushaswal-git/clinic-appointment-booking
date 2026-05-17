@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Clock, Stethoscope, User, RefreshCw, Plus, Trash2, Coffee } from 'lucide-react';
+import { Clock, Stethoscope, User, RefreshCw, Plus, Trash2, Coffee, Sun, Moon } from 'lucide-react';
 import { clsx } from 'clsx';
 import { Topbar } from '@/components/shared/Topbar';
 import { Field } from '@/components/ui/Field';
@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/Select';
 import { Toggle } from '@/components/ui/Toggle';
 import { Button } from '@/components/ui/Button';
 import { useSettings } from '@/hooks/useData';
+import { useTheme } from '@/store/theme';
 import { saveSettings } from '@/db/settings';
 import { uid } from '@/db';
 import { DAY_FULL, SLOT_DURATIONS } from '@/constants';
@@ -430,8 +431,41 @@ function SessionEditor({
 
 function ClinicSettings() {
   const settings = useSettings();
+  const theme = useTheme((s) => s.theme);
+  const setTheme = useTheme((s) => s.setTheme);
   return (
     <div>
+      <Card title="Appearance" subtitle="Light or dark mode — your choice is remembered on this device">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setTheme('light')}
+            className="flex-1 flex items-center gap-2.5 px-3.5 py-3 rounded-[10px] font-semibold"
+            style={{
+              border: `1px solid ${theme === 'light' ? 'var(--c-primary)' : 'var(--c-border)'}`,
+              background: theme === 'light' ? 'var(--c-primary-tint)' : 'var(--c-surface)',
+              color: theme === 'light' ? 'var(--c-primary-dark)' : 'var(--c-text-2)',
+              cursor: 'pointer',
+            }}
+          >
+            <Sun size={16} />
+            <span className="text-[13px]">Light mode</span>
+          </button>
+          <button
+            onClick={() => setTheme('dark')}
+            className="flex-1 flex items-center gap-2.5 px-3.5 py-3 rounded-[10px] font-semibold"
+            style={{
+              border: `1px solid ${theme === 'dark' ? 'var(--c-primary)' : 'var(--c-border)'}`,
+              background: theme === 'dark' ? 'var(--c-primary-tint)' : 'var(--c-surface)',
+              color: theme === 'dark' ? 'var(--c-primary-dark)' : 'var(--c-text-2)',
+              cursor: 'pointer',
+            }}
+          >
+            <Moon size={16} />
+            <span className="text-[13px]">Dark mode</span>
+          </button>
+        </div>
+      </Card>
+
       <Card title="Clinic identity" subtitle="Shown in the app header and on printed invoices">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Clinic name">
