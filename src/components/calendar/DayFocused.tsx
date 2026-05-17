@@ -8,7 +8,7 @@ import {
   STATUS_META,
 } from '@/constants';
 import { fmt12, fmtDateLong, fmtISO, getWeekDates, parseISO, todayISO } from '@/utils/dateUtils';
-import { blocksForDate, generateSlots, isPastSlot } from '@/utils/slotUtils';
+import { blocksForDate, isPastSlot, slotsForDate } from '@/utils/slotUtils';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -24,7 +24,7 @@ export function DayFocused() {
   const openAppt = useUI((s) => s.openAppt);
 
   const blocks = blocksForDate(date, settings);
-  const slots = generateSlots(blocks, settings.slot_duration);
+  const slots = slotsForDate(date, settings);
   const dayAppts = appts.filter((a) => a.date === date && a.status !== 'cancelled');
   const week = useMemo(() => getWeekDates(parseISO(date)), [date]);
 

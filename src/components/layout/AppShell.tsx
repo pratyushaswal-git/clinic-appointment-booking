@@ -4,6 +4,7 @@ import { BottomNav } from './BottomNav';
 import { BookingDrawer } from '@/components/appointments/BookingDrawer';
 import { AppointmentDetail } from '@/components/appointments/AppointmentDetail';
 import { PatientDrawer } from '@/components/patients/PatientDrawer';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { useUI } from '@/store/ui';
 
 export function AppShell() {
@@ -21,6 +22,7 @@ export function AppShell() {
       {bookingOpen && <BookingDrawer />}
       {openApptId && <AppointmentDetail apptId={openApptId} />}
       {editingPatientId && <PatientDrawer />}
+      <ConfirmDialog />
     </div>
   );
 }

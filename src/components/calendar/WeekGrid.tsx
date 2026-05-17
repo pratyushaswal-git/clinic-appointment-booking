@@ -6,7 +6,7 @@ import { useAppointments, usePatients, useSettings } from '@/hooks/useData';
 import { useUI } from '@/store/ui';
 import { fmt12, fmtISO, getWeekDates, parseISO, todayISO } from '@/utils/dateUtils';
 import { DAY_SHORT, MONTH_SHORT, STATUS_META } from '@/constants';
-import { blocksForDate, generateSlots, isPastSlot, slotsForDate } from '@/utils/slotUtils';
+import { isPastSlot, slotsForDate } from '@/utils/slotUtils';
 import { Button } from '@/components/ui/Button';
 import type { Appointment, Patient } from '@/types';
 
@@ -118,7 +118,7 @@ export function WeekGrid() {
                   {isHour && fmt12(slot)}
                 </div>
                 {week.map((iso) => {
-                  const daySlots = generateSlots(blocksForDate(iso, settings), settings.slot_duration);
+                  const daySlots = slotsForDate(iso, settings);
                   const inRange = daySlots.includes(slot);
                   const appt = appts.find(
                     (a) => a.date === iso && a.time_slot === slot && a.status !== 'cancelled'

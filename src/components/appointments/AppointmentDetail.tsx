@@ -8,7 +8,7 @@ import { useAppointment, usePatient } from '@/hooks/useData';
 import { useUI } from '@/store/ui';
 import { fmt12, fmtDate, fmtPhone } from '@/utils/dateUtils';
 import { STATUS_META } from '@/constants';
-import { updateAppointment } from '@/db/appointments';
+import { cancelAppointment, updateAppointment } from '@/db/appointments';
 import type { AppointmentStatus } from '@/types';
 
 interface Props {
@@ -22,6 +22,7 @@ export function AppointmentDetail({ apptId }: Props) {
   const patient = usePatient(appt?.patient_id ?? null);
   const close = useUI((s) => s.closeAppt);
   const openBooking = useUI((s) => s.openBooking);
+  const openConfirm = useUI((s) => s.openConfirm);
   const navigate = useNavigate();
   const [notes, setNotes] = useState('');
 
@@ -94,10 +95,41 @@ export function AppointmentDetail({ apptId }: Props) {
               })}
             </div>
             <div className="flex gap-1.5 mt-2">
-              <Button variant="danger" size="sm" onClick={() => update({ status: 'no_show' })}>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() =>
+                  openConfirm({
+                    title: 'Mark as no-show?',
+                    message: `${patient.name} will be marked as a no-show for this appointment.`,
+                    confirmLabel: 'Mark no-show',
+                    danger: true,
+                    onConfirm: () => update({ status: 'no_show' }),
+                  })
+                }
+              >
                 Mark no-show
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => update({ status: 'cancelled' })}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  openConfirm({
+                    title: 'Cancel this appointment?',
+                    message: `Cancelling will remove ${patient.name}'s ${fmtDate(appt.date)} · ${fmt12(appt.time_slot)} slot.`,
+                    confirmLabel: 'Cancel appointment',
+                    cancelLabel: 'Keep it',
+                    danger: true,
+                    withReason: true,
+                    reasonLabel: 'Reason for cancellation',
+                    reasonPlaceholder: 'e.g. patient requested · doctor unavailable',
+                    onConfirm: async (reason) => {
+                      await cancelAppointment(apptId, reason ?? '');
+                      close();
+                    },
+                  })
+                }
+              >
                 Cancel
               </Button>
             </div>

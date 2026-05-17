@@ -1,4 +1,4 @@
-import type { Appointment, DayWorkingHours, Settings, WorkingHourBlock } from '@/types';
+import type { Appointment, BreakTime, DayWorkingHours, Settings, WorkingHourBlock } from '@/types';
 import { fmtISO, parseISO } from './dateUtils';
 
 export function isPastSlot(iso: string, slot: string, now: Date = new Date()): boolean {
@@ -7,6 +7,17 @@ export function isPastSlot(iso: string, slot: string, now: Date = new Date()): b
   if (iso > today) return false;
   const [h, m] = slot.split(':').map(Number);
   return h * 60 + m <= now.getHours() * 60 + now.getMinutes();
+}
+
+function toMinutes(t: string): number {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+export function breaksForDate(iso: string, settings: Settings): BreakTime[] {
+  return (settings.break_times ?? []).filter(
+    (b) => (b.recurring && b.date == null) || b.date === iso
+  );
 }
 
 export function generateSlots(blocks: WorkingHourBlock[], durationMins: number): string[] {
@@ -28,7 +39,14 @@ export function generateSlots(blocks: WorkingHourBlock[], durationMins: number):
 export function slotsForDate(iso: string, settings: Settings): string[] {
   const wd = parseISO(iso).getDay();
   const day = settings.working_hours.find((w) => w.day === wd);
-  return generateSlots(day?.blocks ?? [], settings.slot_duration);
+  const all = generateSlots(day?.blocks ?? [], settings.slot_duration);
+  const breaks = breaksForDate(iso, settings);
+  if (!breaks.length) return all;
+  return all.filter((s) => {
+    const slotStart = toMinutes(s);
+    const slotEnd = slotStart + settings.slot_duration;
+    return !breaks.some((b) => slotStart < toMinutes(b.end) && slotEnd > toMinutes(b.start));
+  });
 }
 
 export function blocksForDate(iso: string, settings: Settings): WorkingHourBlock[] {

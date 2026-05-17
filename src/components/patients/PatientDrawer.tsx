@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { X, Check, Phone } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { X, Check, Phone, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Field } from '@/components/ui/Field';
@@ -7,7 +8,7 @@ import { Select } from '@/components/ui/Select';
 import { Avatar } from '@/components/ui/Avatar';
 import { useUI } from '@/store/ui';
 import { usePatient } from '@/hooks/useData';
-import { updatePatient } from '@/db/patients';
+import { deletePatient, updatePatient } from '@/db/patients';
 import { BLOOD_GROUPS, GENDERS } from '@/constants';
 import type { Gender } from '@/types';
 
@@ -24,7 +25,10 @@ interface FormState {
 export function PatientDrawer() {
   const editingId = useUI((s) => s.editingPatientId);
   const close = useUI((s) => s.closePatientEdit);
+  const openConfirm = useUI((s) => s.openConfirm);
   const patient = usePatient(editingId);
+  const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -159,18 +163,42 @@ export function PatientDrawer() {
           </Field>
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-border bg-bg">
-          <Button variant="secondary" onClick={close}>
-            Cancel
-          </Button>
+        <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-t border-border bg-bg">
           <Button
-            variant="primary"
-            disabled={!canSave || saving}
-            icon={<Check size={15} />}
-            onClick={save}
+            variant="ghost"
+            size="sm"
+            icon={<Trash2 size={14} />}
+            onClick={() =>
+              openConfirm({
+                title: 'Delete this patient?',
+                message: `${patient!.name}'s profile will be removed from the patient list. Past appointment records are preserved.`,
+                confirmLabel: 'Delete patient',
+                danger: true,
+                onConfirm: async () => {
+                  await deletePatient(editingId!);
+                  close();
+                  if (location.pathname.startsWith(`/patients/${editingId}`)) {
+                    navigate('/patients');
+                  }
+                },
+              })
+            }
           >
-            Save changes
+            Delete
           </Button>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={close}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!canSave || saving}
+              icon={<Check size={15} />}
+              onClick={save}
+            >
+              Save changes
+            </Button>
+          </div>
         </div>
       </div>
     </>

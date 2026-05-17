@@ -9,7 +9,7 @@ import { useUI } from '@/store/ui';
 import { useAppointment, usePatient, usePatients, useSettings } from '@/hooks/useData';
 import { fmt12, fmtDate, fmtPhone, getDateRange, parseISO, todayISO } from '@/utils/dateUtils';
 import { DAY_SHORT, GENDERS, MONTH_SHORT } from '@/constants';
-import { blocksForDate, generateSlots, isPastSlot, takenSlotsForDate } from '@/utils/slotUtils';
+import { blocksForDate, isPastSlot, slotsForDate, takenSlotsForDate } from '@/utils/slotUtils';
 import { useAppointments } from '@/hooks/useData';
 import { createPatient } from '@/db/patients';
 import { createAppointment, updateAppointment } from '@/db/appointments';
@@ -70,7 +70,7 @@ export function BookingDrawer() {
   }, [phone, patients, isReschedule]);
 
   const blocks = blocksForDate(date, settings);
-  const allSlots = generateSlots(blocks, settings.slot_duration);
+  const allSlots = slotsForDate(date, settings);
   const taken = takenSlotsForDate(date, appts);
 
   const isExisting = !!match;
