@@ -93,7 +93,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!resendRes.ok) {
     const detail = await resendRes.text().catch(() => '');
     console.error('Resend error:', resendRes.status, detail);
-    res.status(502).json({ error: 'Email delivery failed' });
+    // Surface Resend's message (no secrets in it) to make misconfiguration
+    // (unverified sender, restricted test recipient, bad key) diagnosable.
+    res.status(502).json({ error: 'Email delivery failed', resendStatus: resendRes.status, detail: detail.slice(0, 500) });
     return;
   }
 
