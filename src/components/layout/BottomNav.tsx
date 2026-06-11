@@ -11,10 +11,10 @@ interface Tab {
 }
 
 const TABS: Tab[] = [
-  { to: '/', end: true, label: 'Today', icon: <Calendar size={20} /> },
-  { to: '/calendar', label: 'Upcoming', icon: <List size={20} /> },
-  { to: '/patients', label: 'Patients', icon: <Users size={20} /> },
-  { to: '/settings', label: 'More', icon: <SettingsIcon size={20} /> },
+  { to: '/app', end: true, label: 'Today', icon: <Calendar size={20} /> },
+  { to: '/app/calendar', label: 'Upcoming', icon: <List size={20} /> },
+  { to: '/app/patients', label: 'Patients', icon: <Users size={20} /> },
+  { to: '/app/settings', label: 'More', icon: <SettingsIcon size={20} /> },
 ];
 
 export function BottomNav() {

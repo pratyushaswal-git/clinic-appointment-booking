@@ -78,7 +78,7 @@ export function PatientsPage() {
           {filtered.map((p) => (
             <div
               key={p.id}
-              onClick={() => navigate(`/patients/${p.id}`)}
+              onClick={() => navigate(`/app/patients/${p.id}`)}
               className="lg:grid flex items-center gap-3.5 px-5 py-3 border-b border-border cursor-pointer hover:bg-bg"
               style={{ gridTemplateColumns: '1fr 130px 100px 90px 110px 110px' }}
             >

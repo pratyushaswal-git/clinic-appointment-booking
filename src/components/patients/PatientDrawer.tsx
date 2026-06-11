@@ -187,8 +187,8 @@ export function PatientDrawer() {
                   const name = patient!.name;
                   const { cancelledCount } = await deletePatient(editingId!);
                   close();
-                  if (location.pathname.startsWith(`/patients/${editingId}`)) {
-                    navigate('/patients');
+                  if (location.pathname.startsWith(`/app/patients/${editingId}`)) {
+                    navigate('/app/patients');
                   }
                   toast({
                     variant: 'info',

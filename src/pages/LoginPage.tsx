@@ -16,12 +16,12 @@ export function LoginPage() {
   const [password, setPassword] = useState('clinic123');
   const [error, setError] = useState<string | null>(null);
 
-  if (authed) return <Navigate to="/" replace />;
+  if (authed) return <Navigate to="/app" replace />;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (login(username, password)) {
-      navigate('/');
+      navigate('/app');
     } else {
       setError('Invalid username or password.');
     }

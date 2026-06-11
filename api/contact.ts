@@ -1,0 +1,98 @@
+// Vercel serverless function: receives "Book a demo" form submissions and
+// forwards them as an email via Resend.
+//
+// Required env vars (set in the Vercel dashboard):
+//   RESEND_API_KEY    — API key from https://resend.com
+//   CONTACT_TO_EMAIL  — destination inbox (default: pratyush.aswal@gmail.com)
+//   CONTACT_FROM_EMAIL — verified sender (default: Resend's onboarding sender)
+//
+// Until RESEND_API_KEY is configured this returns 503 and the frontend shows
+// its phone/email fallback message.
+
+interface ContactBody {
+  name?: string;
+  clinic?: string;
+  phone?: string;
+  email?: string;
+  preferredTime?: string;
+  message?: string;
+  company?: string; // honeypot
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export default async function handler(req: Request): Promise<Response> {
+  if (req.method !== 'POST') {
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
+  }
+
+  let body: ContactBody;
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
+
+  // Honeypot filled → almost certainly a bot. Pretend success.
+  if (body.company) {
+    return Response.json({ ok: true });
+  }
+
+  const name = (body.name || '').trim().slice(0, 200);
+  const phone = (body.phone || '').trim().slice(0, 30);
+  if (!name || phone.replace(/\D/g, '').length < 10) {
+    return Response.json({ error: 'Name and a valid phone are required' }, { status: 400 });
+  }
+
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    return Response.json({ error: 'Email delivery not configured' }, { status: 503 });
+  }
+
+  const to = process.env.CONTACT_TO_EMAIL || 'pratyush.aswal@gmail.com';
+  const from = process.env.CONTACT_FROM_EMAIL || 'Sahyog Demo Requests <onboarding@resend.dev>';
+
+  const fields: Array<[string, string]> = [
+    ['Name', name],
+    ['Clinic', (body.clinic || '—').trim().slice(0, 200)],
+    ['Phone', phone],
+    ['Email', (body.email || '—').trim().slice(0, 200)],
+    ['Preferred time', (body.preferredTime || '—').trim().slice(0, 200)],
+    ['Message', (body.message || '—').trim().slice(0, 2000)],
+  ];
+
+  const html = `
+    <h2>New demo request — Sahyog</h2>
+    <table cellpadding="6" style="border-collapse:collapse;font-family:sans-serif;font-size:14px">
+      ${fields
+        .map(
+          ([k, v]) =>
+            `<tr><td style="font-weight:bold;vertical-align:top;border:1px solid #ddd">${k}</td><td style="border:1px solid #ddd;white-space:pre-wrap">${esc(v)}</td></tr>`
+        )
+        .join('')}
+    </table>`;
+
+  const resendRes = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [to],
+      reply_to: body.email ? [body.email.trim().slice(0, 200)] : undefined,
+      subject: `Demo request: ${name}${body.clinic ? ` (${body.clinic.trim().slice(0, 100)})` : ''}`,
+      html,
+    }),
+  });
+
+  if (!resendRes.ok) {
+    const detail = await resendRes.text().catch(() => '');
+    console.error('Resend error:', resendRes.status, detail);
+    return Response.json({ error: 'Email delivery failed' }, { status: 502 });
+  }
+
+  return Response.json({ ok: true });
+}

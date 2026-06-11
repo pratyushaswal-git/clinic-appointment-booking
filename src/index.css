@@ -68,6 +68,31 @@ html.dark {
   color-scheme: dark;
 }
 
+/* The marketing landing pages always render in the light palette regardless
+   of the app's dark-mode setting — re-declare the light tokens for that
+   subtree so html.dark can't flip them. */
+.force-light {
+  --c-primary: #0D9488;
+  --c-primary-light: #CCFBF1;
+  --c-primary-dark: #0F766E;
+  --c-primary-tint: #F0FDFA;
+  --c-accent: #F59E0B;
+  --c-accent-light: #FEF3C7;
+  --c-bg: #F1F5F9;
+  --c-surface: #FAFBFC;
+  --c-border: #E2E8F0;
+  --c-border-strong: #CBD5E1;
+  --c-text: #0F172A;
+  --c-text-2: #64748B;
+  --c-text-3: #94A3B8;
+  --c-success: #10B981;
+  --c-success-light: #D1FAE5;
+  --c-danger: #EF4444;
+  --c-danger-light: #FEE2E2;
+  --c-hover-soft: rgba(15, 23, 42, 0.04);
+  color-scheme: light;
+}
+
 * { box-sizing: border-box; }
 
 html, body, #root {

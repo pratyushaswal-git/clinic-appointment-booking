@@ -16,7 +16,8 @@ export default defineConfig({
         theme_color: '#0D9488',
         background_color: '#F8FAFC',
         display: 'standalone',
-        start_url: '/',
+        start_url: '/app',
+        scope: '/app',
         icons: [
           { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -26,6 +27,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // Landing-page screenshots are marketing-only; keep them out of the
+        // PWA precache so installs stay lean.
+        globIgnores: ['**/landing/**'],
       },
     }),
   ],

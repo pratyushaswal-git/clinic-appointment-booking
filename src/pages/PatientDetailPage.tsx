@@ -35,7 +35,7 @@ export function PatientDetailPage() {
       <div className="flex flex-col h-full">
         <Topbar title="Patient not found" />
         <div className="p-10 text-center text-ink-3">
-          <button onClick={() => navigate('/patients')} className="text-primary">
+          <button onClick={() => navigate('/app/patients')} className="text-primary">
             ← All patients
           </button>
         </div>
@@ -52,7 +52,7 @@ export function PatientDetailPage() {
         title={patient.name}
         subtitle={
           <>
-            <Link to="/patients" className="cursor-pointer text-primary">
+            <Link to="/app/patients" className="cursor-pointer text-primary">
               ← All patients
             </Link>
             {'  ·  '}

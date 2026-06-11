@@ -20,8 +20,8 @@ const STATIC_FIELDS = {
   theme_color: '#0D9488',
   background_color: '#F8FAFC',
   display: 'standalone' as const,
-  start_url: '/',
-  scope: '/',
+  start_url: '/app',
+  scope: '/app',
   icons: [
     { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' as const },
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' as const },

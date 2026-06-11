@@ -36,8 +36,8 @@ export function DashboardPage() {
   // as the trigger so manual ViewSwitcher changes in between aren't lost.
   useEffect(() => {
     if (!isMobile) return;
-    if (location.pathname === '/calendar') setView('agenda');
-    else if (location.pathname === '/') setView('day');
+    if (location.pathname === '/app/calendar') setView('agenda');
+    else if (location.pathname === '/app') setView('day');
   }, [location.pathname, isMobile, setView]);
 
   const showTodayRail = view !== 'agenda' && !isBelowNb;
@@ -62,7 +62,7 @@ export function DashboardPage() {
             <Button
               variant="secondary"
               icon={<Search size={15} />}
-              onClick={() => navigate('/patients')}
+              onClick={() => navigate('/app/patients')}
               className="hidden lg:inline-flex"
             >
               Patients

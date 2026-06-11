@@ -303,7 +303,7 @@ export function AppointmentDetail({ apptId }: Props) {
             size="sm"
             onClick={() => {
               close();
-              navigate(`/patients/${patient.id}`);
+              navigate(`/app/patients/${patient.id}`);
             }}
           >
             View patient profile

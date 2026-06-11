@@ -19,7 +19,7 @@ function NavItem({ to, icon, label, badge }: NavItemProps) {
   return (
     <NavLink
       to={to}
-      end={to === '/'}
+      end={to === '/app'}
       className={({ isActive }) =>
         clsx(
           'flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-[13.5px] transition-colors',
@@ -72,9 +72,9 @@ export function Sidebar() {
       </div>
 
       <nav className="flex flex-col gap-0.5">
-        <NavItem to="/" icon={<Calendar size={18} />} label="Dashboard" badge={todayCount} />
-        <NavItem to="/patients" icon={<Users size={18} />} label="Patients" />
-        <NavItem to="/settings" icon={<SettingsIcon size={18} />} label="Settings" />
+        <NavItem to="/app" icon={<Calendar size={18} />} label="Dashboard" badge={todayCount} />
+        <NavItem to="/app/patients" icon={<Users size={18} />} label="Patients" />
+        <NavItem to="/app/settings" icon={<SettingsIcon size={18} />} label="Settings" />
       </nav>
 
       <div className="flex-1" />
@@ -102,7 +102,7 @@ export function Sidebar() {
       <button
         onClick={() => {
           logout();
-          navigate('/login');
+          navigate('/app/login');
         }}
         className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-[13.5px] text-ink-2 font-medium transition-colors"
         style={{ background: 'transparent' }}

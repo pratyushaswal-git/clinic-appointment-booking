@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Clinic Appointment System — Product Brochure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --primary: #0D9488;
+    --primary-light: #CCFBF1;
+    --primary-dark: #0F766E;
+    --primary-tint: #ECFDF5;
+    --accent: #F59E0B;
+    --success: #10B981;
+    --danger: #EF4444;
+    --ink-1: #0F172A;
+    --ink-2: #334155;
+    --ink-3: #64748B;
+    --bg: #F1F5F9;
+    --surface: #FAFBFC;
+    --border: #E2E8F0;
+    --shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.18);
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color: var(--ink-1);
+    background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 210mm;
+    height: 297mm;
+    padding: 15mm 16mm;
+    page-break-after: always;
+    page-break-inside: avoid;
+    background: white;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  .page-num {
+    position: absolute;
+    bottom: 10mm;
+    right: 16mm;
+    font-size: 9pt;
+    color: var(--ink-3);
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+  .page-footer-brand {
+    position: absolute;
+    bottom: 10mm;
+    left: 16mm;
+    font-size: 9pt;
+    color: var(--ink-3);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* Typography */
+  h1, h2, h3, h4 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--ink-1);
+    line-height: 1.15;
+  }
+  h1.cover-title {
+    font-size: 44pt;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  h2.section-title {
+    font-size: 22pt;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  h3.feature-title {
+    font-size: 16pt;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  p { margin: 0; line-height: 1.55; color: var(--ink-2); font-size: 10.5pt; }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 9pt;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .lead {
+    font-size: 12.5pt;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .meta-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9pt;
+    color: var(--ink-3);
+  }
+
+  /* === COVER === */
+  .cover {
+    background: linear-gradient(135deg, #0F766E 0%, #0D9488 55%, #14B8A6 100%);
+    color: white;
+    padding: 24mm 18mm;
+  }
+  .cover .eyebrow { color: rgba(255,255,255,0.85); }
+  .cover h1.cover-title { color: white; max-width: 150mm; }
+  .cover .tagline {
+    font-size: 14pt;
+    color: rgba(255,255,255,0.92);
+    margin-top: 10mm;
+    max-width: 145mm;
+    line-height: 1.45;
+    font-weight: 500;
+  }
+  .cover .hero-row {
+    margin-top: auto;
+    display: flex;
+    gap: 8mm;
+    align-items: flex-end;
+    padding-top: 14mm;
+  }
+  .cover .hero-row .desktop-hero {
+    flex: 1;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px -12px rgba(0,0,0,0.4);
+    border: 4px solid rgba(255,255,255,0.5);
+    overflow: hidden;
+  }
+  .cover .hero-row .desktop-hero img { width: 100%; display: block; }
+  .cover .hero-row .mobile-hero {
+    width: 38mm;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px -12px rgba(0,0,0,0.4);
+    border: 3px solid rgba(255,255,255,0.6);
+    overflow: hidden;
+  }
+  .cover .hero-row .mobile-hero img { width: 100%; display: block; }
+  .cover .footer-strip {
+    margin-top: 10mm;
+    display: flex;
+    gap: 14mm;
+    color: rgba(255,255,255,0.85);
+    font-size: 9.5pt;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .cover .footer-strip span::before {
+    content: "•";
+    margin-right: 8px;
+    color: rgba(255,255,255,0.5);
+  }
+  .cover .footer-strip span:first-child::before { content: none; }
+
+  /* === Problem/Solution page === */
+  .ps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12mm;
+    margin-top: 14mm;
+  }
+  .ps-col h4 {
+    font-size: 12pt;
+    margin-bottom: 6mm;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .ps-col.problem h4 { color: var(--danger); }
+  .ps-col.solution h4 { color: var(--primary); }
+  .ps-item {
+    padding: 5mm 0;
+    border-top: 1px solid var(--border);
+  }
+  .ps-item:first-of-type { border-top: none; }
+  .ps-item .ps-h {
+    font-weight: 700;
+    color: var(--ink-1);
+    font-size: 11pt;
+    margin-bottom: 2mm;
+  }
+  .ps-item .ps-b {
+    font-size: 10pt;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  /* === At-a-glance feature grid === */
+  .glance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6mm;
+    margin-top: 12mm;
+  }
+  .glance-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8mm 7mm;
+  }
+  .glance-tile .gicon {
+    width: 14mm;
+    height: 14mm;
+    border-radius: 10px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 5mm;
+    font-size: 18pt;
+    font-weight: 700;
+  }
+  .glance-tile h4 {
+    font-size: 12.5pt;
+    margin-bottom: 3mm;
+    color: var(--ink-1);
+  }
+  .glance-tile p {
+    font-size: 9.5pt;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  /* === Feature page === */
+  .feat-header {
+    margin-bottom: 8mm;
+  }
+  .feat-header .eyebrow { margin-bottom: 3mm; display: block; }
+  .feat-header h2 { margin-bottom: 4mm; }
+  .feat-header .lead { max-width: 165mm; }
+
+  .screenshot-frame {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 6mm;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .screenshot-frame img {
+    width: 100%;
+    display: block;
+    border-radius: 5px;
+    box-shadow: 0 4px 12px -4px rgba(15,23,42,0.18);
+  }
+  .screenshot-frame.bare {
+    padding: 0;
+    background: white;
+    border: 1px solid var(--border);
+  }
+
+  .feat-bullets {
+    margin-top: 8mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm 10mm;
+  }
+  .feat-bullet {
+    display: flex;
+    gap: 4mm;
+    align-items: flex-start;
+  }
+  .feat-bullet .dot {
+    flex-shrink: 0;
+    width: 6mm;
+    height: 6mm;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 11pt;
+    line-height: 1;
+    margin-top: 0.5mm;
+  }
+  .feat-bullet div {
+    flex: 1;
+  }
+  .feat-bullet .bh {
+    font-weight: 700;
+    font-size: 10.5pt;
+    color: var(--ink-1);
+    margin-bottom: 1mm;
+  }
+  .feat-bullet .bp {
+    font-size: 9.5pt;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  /* === Mobile triple page === */
+  .mobile-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6mm;
+    margin-top: 8mm;
+  }
+  .mobile-frame {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 4mm;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .mobile-frame img {
+    width: 100%;
+    display: block;
+    border-radius: 10px;
+  }
+  .mobile-caption {
+    text-align: center;
+    margin-top: 3mm;
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  /* === Theme split === */
+  .theme-split {
+    margin-top: 10mm;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8mm;
+    align-items: start;
+  }
+  .theme-split .screenshot-frame {
+    padding: 4mm;
+  }
+
+  /* === Architecture/security text page === */
+  .text-block {
+    margin-top: 8mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10mm;
+  }
+  .text-block .tb-item {
+    padding: 7mm;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .text-block .tb-item h4 {
+    font-size: 12pt;
+    color: var(--primary-dark);
+    margin-bottom: 4mm;
+  }
+  .text-block .tb-item p {
+    font-size: 10pt;
+    line-height: 1.55;
+  }
+
+  /* === Back cover === */
+  .back-cover {
+    background: linear-gradient(160deg, #F0FDFA 0%, #CCFBF1 100%);
+    padding: 32mm 18mm;
+  }
+  .back-cover h2 {
+    font-size: 32pt;
+    color: var(--primary-dark);
+    letter-spacing: -0.015em;
+    max-width: 140mm;
+  }
+  .back-cover .cta-lead {
+    margin-top: 8mm;
+    font-size: 13pt;
+    color: var(--ink-2);
+    max-width: 150mm;
+    line-height: 1.55;
+  }
+  .back-cover .contact-card {
+    margin-top: 18mm;
+    background: white;
+    border-radius: 14px;
+    padding: 10mm;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    max-width: 140mm;
+  }
+  .back-cover .contact-card .ct-label {
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 8.5pt;
+    margin-bottom: 4mm;
+  }
+  .back-cover .contact-card .ct-line {
+    font-size: 11pt;
+    color: var(--ink-2);
+    line-height: 1.7;
+    border-bottom: 1px dashed var(--border);
+    padding: 3mm 0;
+  }
+  .back-cover .contact-card .ct-line strong {
+    display: inline-block;
+    min-width: 28mm;
+    color: var(--ink-1);
+  }
+
+  /* Utility */
+  .spacer-md { height: 8mm; }
+  .spacer-lg { height: 14mm; }
+  .pill {
+    display: inline-block;
+    padding: 1.5mm 4mm;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-radius: 999px;
+    font-size: 9pt;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ PAGE 1 — COVER -->
+<section class="page cover">
+  <div>
+    <div class="eyebrow">A modern clinic appointment system</div>
+    <h1 class="cover-title">Run your clinic like clockwork.</h1>
+    <p class="tagline">A fast, friendly, mobile-ready appointment and patient management system — built for the way Indian clinics actually work. Designed so a receptionist can book a visit in under thirty seconds, even on a phone call.</p>
+  </div>
+  <div class="hero-row">
+    <div class="desktop-hero"><img src="brochure-assets/dashboard-week.png" alt="Dashboard week view" /></div>
+    <div class="mobile-hero"><img src="brochure-assets/m-dashboard-day.png" alt="Mobile day view" /></div>
+  </div>
+  <div class="footer-strip">
+    <span>Works offline</span>
+    <span>Installs on any phone</span>
+    <span>Your data, your device</span>
+  </div>
+</section>
+
+<!-- ============================================================ PAGE 2 — PROBLEM / SOLUTION -->
+<section class="page">
+  <div class="eyebrow">Why we built this</div>
+  <h2 class="section-title" style="margin-top: 4mm;">Most clinic software was made for hospitals.<br/>This one was made for you.</h2>
+  <p class="lead" style="margin-top: 6mm; max-width: 165mm;">Paper registers slow the front desk. Hospital-grade software is overkill, expensive, and clinical. We've built something light, warm, and quick — sized for a single doctor or a small practice, but production-grade in every other way.</p>
+
+  <div class="ps-grid">
+    <div class="ps-col problem">
+      <h4>The everyday problem</h4>
+      <div class="ps-item">
+        <div class="ps-h">Phone bookings take too long</div>
+        <div class="ps-b">Flipping between pages of a register, scribbling, struggling to find a free slot while the patient waits on the line.</div>
+      </div>
+      <div class="ps-item">
+        <div class="ps-h">Patient history lives in scattered notes</div>
+        <div class="ps-b">"Has she been here before?" becomes a five-minute search every time.</div>
+      </div>
+      <div class="ps-item">
+        <div class="ps-h">No visibility into the day ahead</div>
+        <div class="ps-b">Which slots are free? Who's pending? Who hasn't paid? The register can't answer at a glance.</div>
+      </div>
+      <div class="ps-item">
+        <div class="ps-h">Hospital software is overkill</div>
+        <div class="ps-b">Heavy modules, training, internet downtime, vendor lock-in — none of it built for a small practice.</div>
+      </div>
+    </div>
+
+    <div class="ps-col solution">
+      <h4>Our answer</h4>
+      <div class="ps-item">
+        <div class="ps-h">Book in under 30 seconds</div>
+        <div class="ps-b">Type the phone number — patient found. Pick a slot. Done. New patients are added inline, no separate step.</div>
+      </div>
+      <div class="ps-item">
+        <div class="ps-h">Every patient, every visit, one tap away</div>
+        <div class="ps-b">Search by name or phone. Full visit history on one page. Notes, payments, diagnoses — all together.</div>
+      </div>
+      <div class="ps-item">
+        <div class="ps-h">A calendar that thinks like you do</div>
+        <div class="ps-b">Week, Day, and Agenda views. Today is always highlighted. Free slots shine; busy ones tell you who and why.</div>
+      </div>
+      <div class="ps-item">
+        <div class="ps-h">Works offline. Installs on a phone.</div>
+        <div class="ps-b">Add it to your home screen and it opens like a native app. Power cut? Slow internet? Keeps working.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-num">02</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 3 — AT A GLANCE -->
+<section class="page">
+  <div class="eyebrow">At a glance</div>
+  <h2 class="section-title" style="margin-top: 4mm;">Everything a single-doctor clinic needs.<br/>Nothing it doesn't.</h2>
+  <p class="lead" style="margin-top: 6mm; max-width: 165mm;">Six tightly-focused modules. Each one is built around speed — every common action should take one click, one tap, or one second.</p>
+
+  <div class="glance-grid">
+    <div class="glance-tile">
+      <div class="gicon">📅</div>
+      <h4>Smart calendar</h4>
+      <p>Week, Day, and Agenda views. Today highlighted automatically. Hover a free slot to book; click a booked one to manage.</p>
+    </div>
+    <div class="glance-tile">
+      <div class="gicon">⚡</div>
+      <h4>30-second booking</h4>
+      <p>Type a name or phone, pick a slot, save. New patients are created inline — no separate form, no detour.</p>
+    </div>
+    <div class="glance-tile">
+      <div class="gicon">👥</div>
+      <h4>Patient records</h4>
+      <p>Live search by name or phone. Full visit history, age, blood group, address, and the doctor's free-text notes.</p>
+    </div>
+    <div class="glance-tile">
+      <div class="gicon">📝</div>
+      <h4>Consultation notes</h4>
+      <p>Capture chief complaint, observations, and Rx for every visit. Marked Paid or Unpaid with one tap.</p>
+    </div>
+    <div class="glance-tile">
+      <div class="gicon">⚙</div>
+      <h4>Configurable schedule</h4>
+      <p>Set working hours per day. Define morning and evening sessions. Add daily or one-time breaks.</p>
+    </div>
+    <div class="glance-tile">
+      <div class="gicon">📶</div>
+      <h4>Works offline</h4>
+      <p>Installable on any phone or computer. Data lives on the device first; nothing breaks when the internet does.</p>
+    </div>
+  </div>
+
+  <div class="page-num">03</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 4 — LOGIN -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Sign in</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Secure, single-tap sign-in.</h2>
+    <p class="lead" style="margin-top: 4mm;">One administrator account. No role juggling, no permissions matrix. The doctor and the receptionist use the same login — and the system stays signed in until you log out.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/login.png" alt="Login screen" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Stays signed in</div>
+        <div class="bp">No re-login between visits — the clinic computer is ready the moment you open the lid.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Clean, welcoming first screen</div>
+        <div class="bp">Soft teal hero, semi-formal type — feels modern but not cold, designed for daily use.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">04</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 5 — DASHBOARD WEEK -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Dashboard · Week view</span>
+    <h2 class="section-title" style="margin-top: 3mm;">The whole week, at a glance.</h2>
+    <p class="lead" style="margin-top: 4mm;">The first thing you see when you sign in. Seven days, every slot, every patient — colour-coded so free time, busy time, and closed time are obvious from across the room.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/dashboard-week.png" alt="Dashboard week view" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Today is always highlighted</div>
+        <div class="bp">A solid teal column header makes the current day impossible to miss, even at a glance.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Click any free slot to book</div>
+        <div class="bp">Empty cells open the booking drawer pre-filled with that exact date and time.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Stat strip up top</div>
+        <div class="bp">Today's total, completed, pending, and unpaid — always visible, always live.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Today's queue rail</div>
+        <div class="bp">On wide screens, today's patients sit in a sidebar with a "Next up" indicator.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">05</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 6 — DAY & AGENDA -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Dashboard · Day &amp; Agenda views</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Zoom in to a single day, or list the week.</h2>
+    <p class="lead" style="margin-top: 4mm;">Three ways to look at the same data. Switch with a single click in the top-right pill switcher — and the layout adapts automatically on smaller screens.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/dashboard-day.png" alt="Day-focused view" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Day view splits morning &amp; evening sessions</div>
+        <div class="bp">Slot-by-slot, every free time clearly labelled. Past slots are visually muted so you can't book backwards.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">A 7-day strip for quick jumping</div>
+        <div class="bp">Tap any day-pill to switch — each pill shows that day's appointment count too.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Agenda view = your day as a list</div>
+        <div class="bp">Chronological list with status &amp; payment badges. Ideal for a "what's next?" glance during the day.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Mobile auto-switches to Day</div>
+        <div class="bp">On a phone, the Week view is replaced with Day — the right view for a small screen, with zero configuration.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">06</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 7 — BOOKING SEARCH -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Booking · Find a patient</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Book an appointment in under 30 seconds.</h2>
+    <p class="lead" style="margin-top: 4mm;">This is the flow the whole product is built around. Type a few letters of a name or three digits of a phone number — matching patients appear instantly. Pick one, pick a slot, save.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/booking-search.png" alt="Booking drawer with search results" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Live search, no Enter key needed</div>
+        <div class="bp">Results appear as you type, sorted by best match — name, then phone substring.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">60-day date strip</div>
+        <div class="bp">Scroll forward up to two months. Past dates never appear. Month dividers keep you oriented.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Slot grid honours working hours</div>
+        <div class="bp">Only slots inside the configured schedule appear. Taken slots strike through; past slots disable.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Optional visit reason</div>
+        <div class="bp">A quick "BP check" or "follow-up" tag — shown next to the patient name on the calendar.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">07</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 8 — INLINE PATIENT CREATION -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Booking · Add a new patient inline</span>
+    <h2 class="section-title" style="margin-top: 3mm;">First-time patient? Add them without leaving the booking.</h2>
+    <p class="lead" style="margin-top: 4mm;">No separate "Add Patient" page, no detour. If the phone number doesn't match anyone, a small form expands right inside the booking drawer. Fill in the name, age, and gender — the patient is created the moment you save the appointment.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/booking-new-patient.png" alt="Booking drawer with new patient form" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Smart pre-fill</div>
+        <div class="bp">If you typed digits, the phone field comes pre-populated; if you typed letters, the name does.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Duplicate-phone guard</div>
+        <div class="bp">If the number matches an existing patient, the system warns you and offers a one-click "Use existing" button.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Validated phone format</div>
+        <div class="bp">Indian 10-digit format checked automatically — no broken records, no typos to chase later.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">More details added later</div>
+        <div class="bp">Address, blood group, medical notes can be filled in from the patient profile whenever you have a moment.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">08</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 9 — APPT DETAIL -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Appointment detail</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Every appointment, fully managed in one drawer.</h2>
+    <p class="lead" style="margin-top: 4mm;">Click any booked slot — and a side drawer slides in with everything you need: patient info, the four-step status flow, the payment toggle, and the doctor's visit notes. All updates are instant.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/appt-detail.png" alt="Appointment detail drawer" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">One-click status flow</div>
+        <div class="bp">Scheduled → Arrived → In Consultation → Completed. Tap to advance. The calendar updates instantly.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Paid / Unpaid toggle</div>
+        <div class="bp">Mark payment received with a single tap. Today's unpaid count updates on the dashboard.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Free-text visit notes</div>
+        <div class="bp">Chief complaint, observations, diagnosis, prescription — saved automatically as you type.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Reschedule without losing context</div>
+        <div class="bp">Pick a new slot in the same flow. The patient stays locked; only the date and time change.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">09</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 10 — CANCELLATION -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Cancellations &amp; no-shows</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Handle missed visits without losing the record.</h2>
+    <p class="lead" style="margin-top: 4mm;">When a patient cancels or doesn't show up, capture the reason in one step. The appointment isn't deleted — it's preserved with a clear banner and a one-click Restore button if anything changes.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/appt-cancelled.png" alt="No-show banner on appointment detail" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Reason capture on cancel</div>
+        <div class="bp">A short, optional note explains why — visible on the banner and editable later.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Automatic no-show detection</div>
+        <div class="bp">Past scheduled appointments that never advanced are quietly flagged as no-shows on app load.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Restore in one tap</div>
+        <div class="bp">Made a mistake? Patient called back? Restore returns the appointment to its scheduled state.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Soft delete by design</div>
+        <div class="bp">Cancellations stay in the patient's history — useful context, never lost data.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">10</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 11 — PATIENTS LIST -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Patients directory</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Your whole patient list, instantly searchable.</h2>
+    <p class="lead" style="margin-top: 4mm;">Every patient, sorted by last visit. Type into the search box and the list filters as you type — by name or by any part of a phone number.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/patients-list.png" alt="Patients list" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Live filter</div>
+        <div class="bp">No "Search" button. Results update as you type, capped at the top matches.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Useful columns at a glance</div>
+        <div class="bp">Phone, age, gender, blood group, total visits, last visit — visible in one row.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Click to open profile</div>
+        <div class="bp">A single click opens the patient's full record and visit history.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Responsive layout</div>
+        <div class="bp">On tablets and phones, the row gracefully collapses to show the most important columns first.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">11</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 12 — PATIENT DETAIL -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Patient profile</span>
+    <h2 class="section-title" style="margin-top: 3mm;">A single page that tells the whole story.</h2>
+    <p class="lead" style="margin-top: 4mm;">Profile, contact, demographics, and every visit ever made — together, in one scrollable view. No tabs, no detours.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/patient-detail.png" alt="Patient detail with visit history" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Edit any field</div>
+        <div class="bp">Open the profile drawer to update name, phone, age, address, blood group, or doctor's general notes.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Full visit history</div>
+        <div class="bp">Every past visit with date, status, payment, and the doctor's notes — newest first.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Next visit banner</div>
+        <div class="bp">A quick summary card at the top: total visits, next upcoming appointment, last seen.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Safe delete</div>
+        <div class="bp">Removing a patient soft-deletes them and gracefully cancels future appointments, but preserves past history.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">12</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 13 — SETTINGS HOURS -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Settings · Working hours</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Configure your schedule the way you actually work.</h2>
+    <p class="lead" style="margin-top: 4mm;">Indian clinics rarely run 9-to-5. Set morning and evening sessions for each day, mark weekly off-days, and block daily or one-time breaks. The booking calendar respects every rule automatically.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/settings-hours.png" alt="Settings working hours" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Per-day working hours</div>
+        <div class="bp">Set different start &amp; end times for each day. Toggle a day closed entirely with one click.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Morning + evening sessions</div>
+        <div class="bp">Build a typical split-shift schedule with a lunch gap — the calendar will block bookings in between.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Slot duration of your choice</div>
+        <div class="bp">10, 15, 20, or 30 minutes. The whole calendar regenerates instantly.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Breaks &amp; blocked time</div>
+        <div class="bp">Daily breaks (lunch) or one-time blocks (a conference, a family day). Booking respects them all.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">13</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 14 — SETTINGS CLINIC -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Settings · Clinic identity</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Make it your clinic.</h2>
+    <p class="lead" style="margin-top: 4mm;">Set the clinic and doctor name once — they propagate to the sidebar, the topbar, the patient-facing pages, and even the home-screen app icon name when the system is installed on a phone.</p>
+  </div>
+  <div class="screenshot-frame"><img src="brochure-assets/settings-clinic.png" alt="Settings clinic info" /></div>
+  <div class="feat-bullets">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Branded everywhere</div>
+        <div class="bp">Your clinic name appears across the app, on the browser tab, and on the installed home-screen tile.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Localised defaults</div>
+        <div class="bp">DD/MM/YYYY date format, 12-hour time, INR currency, IST timezone — pre-configured for India.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Explicit save for sensitive fields</div>
+        <div class="bp">Clinic identity changes need a confirm — so you can experiment with names without accidentally going live.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Light &amp; dark theme toggle</div>
+        <div class="bp">Pick the look that's easiest on the eyes for your environment — and the system remembers.</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-num">14</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 15 — MOBILE / PWA -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Mobile &amp; PWA</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Works on every phone. Installs like an app.</h2>
+    <p class="lead" style="margin-top: 4mm;">Open the URL on any phone, tap "Add to Home Screen", and the system installs like a native app — full-screen, with your clinic's icon. Same features, redesigned for one-handed use.</p>
+  </div>
+
+  <div class="mobile-row">
+    <div>
+      <div class="mobile-frame"><img src="brochure-assets/m-dashboard-day.png" alt="Mobile day view" /></div>
+      <div class="mobile-caption">Today's schedule</div>
+    </div>
+    <div>
+      <div class="mobile-frame"><img src="brochure-assets/m-booking.png" alt="Mobile booking" /></div>
+      <div class="mobile-caption">Book on the go</div>
+    </div>
+    <div>
+      <div class="mobile-frame"><img src="brochure-assets/m-patients.png" alt="Mobile patients" /></div>
+      <div class="mobile-caption">Patient lookup</div>
+    </div>
+  </div>
+
+  <div class="feat-bullets" style="margin-top: 10mm;">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">No App Store, no installation hassle</div>
+        <div class="bp">Open the link, tap "Add to Home Screen", and a clinic-branded icon appears on the phone.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Designed for the thumb</div>
+        <div class="bp">Bottom navigation bar, large tap targets, and one-handed flows tuned for a phone in a pocket.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Doctor's phone + clinic PC, side by side</div>
+        <div class="bp">The same system runs on both, with the same data — book on the desk, manage on the move.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Works offline</div>
+        <div class="bp">Once installed, the system opens without internet. Patient data is stored on the device and stays available.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-num">15</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 16 — DARK MODE -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Light &amp; dark themes</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Designed for the eyes — early morning and late evening.</h2>
+    <p class="lead" style="margin-top: 4mm;">A carefully tuned dark theme alongside the warm off-white default. Toggle from the sidebar, and the system remembers your choice across sessions and devices.</p>
+  </div>
+
+  <div class="theme-split">
+    <div class="screenshot-frame"><img src="brochure-assets/dashboard-dark.png" alt="Dashboard dark mode" /></div>
+    <div class="mobile-frame"><img src="brochure-assets/m-dashboard-dark.png" alt="Mobile dark mode" /></div>
+  </div>
+
+  <div class="feat-bullets" style="margin-top: 12mm;">
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">Every surface tuned</div>
+        <div class="bp">Calendar tints, status badges, drawer backdrops — each colour individually adjusted for dark backgrounds.</div>
+      </div>
+    </div>
+    <div class="feat-bullet">
+      <div class="dot">✓</div>
+      <div>
+        <div class="bh">No flash of light on load</div>
+        <div class="bp">The chosen theme paints before the page renders — no jarring flip from light to dark on reload.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-num">16</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 17 — OFFLINE / SECURITY -->
+<section class="page">
+  <div class="feat-header">
+    <span class="eyebrow">Offline &amp; data</span>
+    <h2 class="section-title" style="margin-top: 3mm;">Works offline. Your data stays yours.</h2>
+    <p class="lead" style="margin-top: 4mm;">Every read and write happens on the local device first — instant, even on a flaky internet connection. When the network is back, changes sync to your private server. No third-party cloud, no patient data shared outside your clinic.</p>
+  </div>
+
+  <div class="text-block">
+    <div class="tb-item">
+      <h4>📂 Local-first storage</h4>
+      <p>Patient records, appointments, and notes live in the device's secure browser storage. The calendar renders instantly from local data — never blocked by a network call.</p>
+    </div>
+    <div class="tb-item">
+      <h4>📡 Resilient to internet drops</h4>
+      <p>Power cut? Broadband down? You can still book appointments, mark patients arrived, and capture notes. Everything syncs the moment connectivity returns.</p>
+    </div>
+    <div class="tb-item">
+      <h4>🔒 Your data, your control</h4>
+      <p>No third-party SaaS storing your patient list. Hosted on infrastructure of your choice — your own server, or a private cloud you trust.</p>
+    </div>
+    <div class="tb-item">
+      <h4>🔄 Multi-device sync</h4>
+      <p>The doctor's phone and the clinic's computer stay in step — book on one, see it on the other. Conflicts are resolved automatically with a clear toast.</p>
+    </div>
+  </div>
+
+  <div class="spacer-md"></div>
+  <p style="margin-top: 8mm; font-size: 10.5pt; color: var(--ink-3); font-style: italic; max-width: 165mm;">Built with web-standard technologies — installs on any modern phone or computer, no special hardware required, no proprietary software to maintain.</p>
+
+  <div class="page-num">17</div>
+  <div class="page-footer-brand">Clinic Appointment System</div>
+</section>
+
+<!-- ============================================================ PAGE 18 — BACK COVER -->
+<section class="page back-cover">
+  <div class="eyebrow" style="color: var(--primary-dark);">Ready to try it?</div>
+  <h2>Give your front desk thirty seconds back, every booking.</h2>
+  <p class="cta-lead">Set it up in an afternoon. Train your receptionist in fifteen minutes. Run a side-by-side trial with your current register for a week, and see what changes.</p>
+
+  <div class="contact-card">
+    <div class="ct-label">Get in touch</div>
+    <div class="ct-line"><strong>Demo &amp; trial:</strong> Schedule a live walk-through on your clinic's PC or phone.</div>
+    <div class="ct-line"><strong>Setup:</strong> We configure working hours, slot duration, and branding for you.</div>
+    <div class="ct-line"><strong>Support:</strong> Email and phone support during business hours.</div>
+    <div class="ct-line"><strong>Name:</strong> Pratyush Aswal</div>
+    <div class="ct-line"><strong>Phone:</strong> +91 XXXXX XXXXX</div>
+    <div class="ct-line" style="border-bottom: none;"><strong>Email:</strong> pratyush.aswal@gmail.com</div>
+  </div>
+</section>
+
+</body>
+</html>
