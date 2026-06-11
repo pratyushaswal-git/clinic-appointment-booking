@@ -36,11 +36,6 @@ export function LandingFooter() {
                 pratyush.aswal@gmail.com
               </a>
             </li>
-            <li>
-              <a href="tel:+91XXXXXXXXXX" className="text-ink-2 hover:text-primary no-underline">
-                +91 XXXXX XXXXX
-              </a>
-            </li>
           </ul>
         </div>
       </div>

@@ -150,8 +150,7 @@ export default function TermsPage() {
         Questions about these Terms:
         <br />
         Pratyush Aswal —{' '}
-        <a href="mailto:pratyush.aswal@gmail.com">pratyush.aswal@gmail.com</a> ·{' '}
-        <a href="tel:+91XXXXXXXXXX">+91 XXXXX XXXXX</a>
+        <a href="mailto:pratyush.aswal@gmail.com">pratyush.aswal@gmail.com</a>
       </p>
     </LegalLayout>
   );

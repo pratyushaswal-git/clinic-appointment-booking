@@ -199,11 +199,7 @@ export default function BookDemoPage() {
               <div className="flex items-start gap-3 rounded-xl border border-accent bg-accent-light px-4 py-3.5">
                 <AlertTriangle size={18} className="text-accent shrink-0 mt-0.5" />
                 <p className="text-[13.5px] text-ink-2 m-0">
-                  Couldn't send the form right now. Please call / WhatsApp{' '}
-                  <a href="tel:+91XXXXXXXXXX" className="font-semibold text-ink">
-                    +91 XXXXX XXXXX
-                  </a>{' '}
-                  or email{' '}
+                  Couldn't send the form right now. Please email{' '}
                   <a href="mailto:pratyush.aswal@gmail.com" className="font-semibold text-ink">
                     pratyush.aswal@gmail.com
                   </a>{' '}
