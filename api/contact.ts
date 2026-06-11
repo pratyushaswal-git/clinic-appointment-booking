@@ -52,8 +52,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const to = process.env.CONTACT_TO_EMAIL || 'pratyush.aswal@gmail.com';
-  const from = process.env.CONTACT_FROM_EMAIL || 'Sahyog Demo Requests <onboarding@resend.dev>';
+  // Env values pasted into the Vercel dashboard sometimes carry stray quotes
+  // or whitespace — strip them, and validate the format Resend requires
+  // (`email@example.com` or `Name <email@example.com>`), falling back to
+  // known-good defaults rather than failing the whole send.
+  const clean = (v: string | undefined) => (v || '').trim().replace(/^["']+|["']+$/g, '').trim();
+  const isValidSender = (v: string) => /^[^<>\s]+@[^<>\s]+\.[^<>\s]+$/.test(v) || /^.+<[^<>\s]+@[^<>\s]+\.[^<>\s]+>$/.test(v);
+
+  const toEnv = clean(process.env.CONTACT_TO_EMAIL);
+  const fromEnv = clean(process.env.CONTACT_FROM_EMAIL);
+  const to = isValidSender(toEnv) ? toEnv : 'pratyush.aswal@gmail.com';
+  const from = isValidSender(fromEnv) ? fromEnv : 'Sahyog Demo Requests <onboarding@resend.dev>';
 
   const fields: Array<[string, string]> = [
     ['Name', name],
